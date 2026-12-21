@@ -9,7 +9,10 @@ RM_OUT :=
 
 ifeq ($(OS), Windows_NT) # Windows OS
 	ALLEGRO_PATH := ../allegro
-	export Path := ../MinGW/bin;$(Path)
+	# 用絕對路徑指定專案旁邊的 MinGW，電腦上另外裝了別的 g++（例如 MSYS2）也不會用錯
+	MINGW_BIN := $(abspath ../MinGW/bin)
+	export Path := $(MINGW_BIN);$(Path)
+	CC := $(MINGW_BIN)/g++.exe
 
 	ALLEGRO_FLAGS_RELEASE := -I$(ALLEGRO_PATH)/include -L$(ALLEGRO_PATH)/lib/liballegro_monolith.dll.a
 	ALLEGRO_DLL_PATH_RELEASE := $(ALLEGRO_PATH)/lib/liballegro_monolith.dll.a
