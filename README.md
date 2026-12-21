@@ -10,7 +10,7 @@ I2P II Final Project
 repo 沒有放課程模板附的 `MinGW/` 和 `allegro/`（將近 600 MB）。從課程模板把這兩個資料夾複製到專案根目錄，變成這樣：
 
 ```
-I2PII_final_project/
+I2PII_final_project_public/
 ├── MinGW/          ← 從模板複製
 ├── allegro/        ← 從模板複製
 ├── SourceCode/
