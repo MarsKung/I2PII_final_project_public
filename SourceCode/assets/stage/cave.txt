@@ -1,0 +1,8 @@
+name 熔岩洞窟
+map ./assets/map/cave.txt
+ground_image ./assets/image/ground_cave.png
+wall_image ./assets/image/wall_rock.png
+enemy slime 60 2
+enemy hunter 40 2
+time 180
+mimic 2

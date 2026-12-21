@@ -1,0 +1,4 @@
+name 村莊
+map ./assets/map/village.txt
+ground_image ./assets/image/ground_village.png
+wall_image ./assets/image/wall_roof.png

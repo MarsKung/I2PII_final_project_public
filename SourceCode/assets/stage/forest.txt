@@ -1,0 +1,8 @@
+name 灰燼森林
+map ./assets/map/forest.txt
+ground_image ./assets/image/ground_forest.png
+wall_image ./assets/image/wall_tree.png
+enemy wolf 80 3
+enemy hunter 20 1
+time 180
+mimic 2

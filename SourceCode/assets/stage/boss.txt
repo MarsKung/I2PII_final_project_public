@@ -1,0 +1,4 @@
+name 魔王房
+map ./assets/map/boss.txt
+ground_image ./assets/image/ground_cave.png
+wall_image ./assets/image/wall_pillar.png

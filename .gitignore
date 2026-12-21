@@ -1,0 +1,20 @@
+# 課程模板附的編譯器和 Allegro，從模板複製就有，不用上傳（加起來將近 600 MB）
+MinGW/
+allegro/
+# 模板的原始壓縮檔和教材
+download/
+
+# 編譯產生的檔案，每個人自己編譯
+*.o
+SourceCode/game
+SourceCode/game.exe
+SourceCode/allegro.log
+
+# 系統和 Office 產生的暫存檔
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*
+
+# Python 執行時產生的快取
+__pycache__/

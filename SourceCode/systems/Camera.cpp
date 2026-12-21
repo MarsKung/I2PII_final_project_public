@@ -1,0 +1,53 @@
+#include "Camera.h"
+#include <algorithm>
+#include <cmath>
+#include <allegro5/allegro.h>
+
+Camera::Camera(double view_width, double view_height) :
+	x(0), y(0), view_width(view_width), view_height(view_height), shake_timer(0) {}
+
+void
+Camera::update_shake() {
+	if(shake_timer > 0) shake_timer -= 1.0 / 60;
+}
+
+void
+Camera::follow(const Point &target, double map_width, double map_height) {
+	// 限制在地圖範圍內，走到邊緣時鏡頭就會停住
+	x = std::max(0.0, std::min(target.x - view_width / 2, map_width - view_width));
+	y = std::max(0.0, std::min(target.y - view_height / 2, map_height - view_height));
+}
+
+Point
+Camera::to_world(const Point &screen) const {
+	return Point(screen.x + x, screen.y + y);
+}
+
+bool
+Camera::is_visible(const Point &world, double margin) const {
+	return world.x >= x - margin && world.x <= x + view_width + margin
+		&& world.y >= y - margin && world.y <= y + view_height + margin;
+}
+
+// 把整個畫面往左上平移，這樣每個物件的 draw 都不用自己減鏡頭的位置
+void
+Camera::begin_draw() const {
+	ALLEGRO_TRANSFORM t;
+	al_identity_transform(&t);
+	// 晃動：用 sin 和 cos 讓畫面左右上下來回移動幾 px
+	int shake_x = 0, shake_y = 0;
+	if(shake_timer > 0) {
+		shake_x = static_cast<int>(std::sin(shake_timer * 90) * 5);
+		shake_y = static_cast<int>(std::cos(shake_timer * 70) * 4);
+	}
+	// 取整數，不然格子之間會出現細縫
+	al_translate_transform(&t, -static_cast<int>(x) + shake_x, -static_cast<int>(y) + shake_y);
+	al_use_transform(&t);
+}
+
+void
+Camera::end_draw() const {
+	ALLEGRO_TRANSFORM t;
+	al_identity_transform(&t);
+	al_use_transform(&t);
+}
