@@ -52,7 +52,7 @@ BossScene::start_rage() {
 	AudioCenter::get_instance()->play_sound("explosion");
 }
 
-// 魔王倒下後，牠叫出來的狼和還在飛的考卷一起消失。
+// 魔王倒下後，牠叫出來的狼和還在飛的鍵盤一起消失。
 // 不能在 on_enemy_killed 裡做，因為那時候 remove_dead 還在跑 enemies 的迴圈
 void
 BossScene::update_after_boss() {

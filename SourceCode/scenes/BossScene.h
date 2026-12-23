@@ -29,7 +29,7 @@ private:
 	};
 	void start_rage(); // 魔王剛進入第二階段時的演出
 	BossHeart *boss; // 魔王本身放在 enemies 裡，這裡只是方便找到它。死掉之後是 nullptr
-	bool cleaned_up; // 魔王死後有沒有把剩下的狼和考卷清掉
+	bool cleaned_up; // 魔王死後有沒有把剩下的狼和鍵盤清掉
 	bool raged;        // 變身演出播過了沒
 	double rage_timer; // 變身演出還剩幾秒
 	double rage_time;  // 遊戲時間，給第二階段的火焰光環閃爍用

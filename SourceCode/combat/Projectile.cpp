@@ -11,8 +11,9 @@ namespace ProjectileSetting {
 	constexpr double radius = 6;
 	constexpr double speed = 480;
 	constexpr double enemy_speed = 260; // 敵人的箭比較慢，才躲得掉
-	constexpr double boss_paper_speed = 200;
-	constexpr double paper_spin_speed = 6; // 考卷每秒轉幾弧度
+	constexpr double boss_keyboard_speed = 200;
+	constexpr double keyboard_spin_speed = 6; // 鍵盤每秒轉幾弧度
+	constexpr double keyboard_radius = 11;    // 鍵盤比較大，碰撞範圍也大一點
 	constexpr double shell_splash_radius = 70;
 	// 期末週特別版：主角射出去的是程式碼，顏色照 VS Code 的 Dark+ 配色
 	constexpr int token_count = 16;
@@ -34,8 +35,9 @@ Projectile::Projectile(ProjectileType type, const Point &pos, double dir_x, doub
 	token = next_token;
 	next_token = (next_token + 1) % ProjectileSetting::token_count;
 	if(type == ProjectileType::ENEMY_ARROW) speed = ProjectileSetting::enemy_speed;
-	if(type == ProjectileType::BOSS_PAPER) speed = ProjectileSetting::boss_paper_speed;
-	shape = std::make_unique<Circle>(pos.x, pos.y, ProjectileSetting::radius);
+	if(type == ProjectileType::BOSS_KEYBOARD) speed = ProjectileSetting::boss_keyboard_speed;
+	double r = type == ProjectileType::BOSS_KEYBOARD ? ProjectileSetting::keyboard_radius : ProjectileSetting::radius;
+	shape = std::make_unique<Circle>(pos.x, pos.y, r);
 }
 
 double
@@ -48,7 +50,7 @@ Projectile::update(const TileMap &map) {
 	double step = speed / DataCenter::get_instance()->FPS;
 	shape->update_center_x(shape->center_x() + dir_x * step);
 	shape->update_center_y(shape->center_y() + dir_y * step);
-	spin += ProjectileSetting::paper_spin_speed / DataCenter::get_instance()->FPS;
+	spin += ProjectileSetting::keyboard_spin_speed / DataCenter::get_instance()->FPS;
 	if(map.is_blocked(*shape)) destroy();
 }
 
@@ -104,10 +106,10 @@ Projectile::draw() {
 			al_draw_filled_circle(x, y, r + 2, al_map_rgb(30, 30, 30));
 			al_draw_circle(x, y, r + 2, al_map_rgb(200, 200, 200), 1);
 			break;
-		case ProjectileType::BOSS_PAPER: {
-			// 考卷一邊飛一邊轉
-			ALLEGRO_BITMAP *paper = ImageCenter::get_instance()->get("./assets/image/boss_paper.png");
-			al_draw_rotated_bitmap(paper, al_get_bitmap_width(paper) / 2.0, al_get_bitmap_height(paper) / 2.0, x, y, spin, 0);
+		case ProjectileType::BOSS_KEYBOARD: {
+			// 鍵盤一邊飛一邊轉
+			ALLEGRO_BITMAP *keyboard = ImageCenter::get_instance()->get("./assets/image/boss_keyboard.png");
+			al_draw_rotated_bitmap(keyboard, al_get_bitmap_width(keyboard) / 2.0, al_get_bitmap_height(keyboard) / 2.0, x, y, spin, 0);
 			break;
 		}
 		case ProjectileType::ENEMY_ARROW:

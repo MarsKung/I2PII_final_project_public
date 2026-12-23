@@ -11,10 +11,10 @@ namespace BossSetting {
 	// 血量、半徑、速度、碰撞傷害、經驗、金幣
 	constexpr EnemyStats stats = {2000, 34, 55, 20, 0, 0};
 	constexpr double angry_speed = 90;
-	constexpr double ring_interval = 2.5;       // 第一階段幾秒丟一圈考卷
+	constexpr double ring_interval = 2.5;       // 第一階段幾秒丟一圈鍵盤
 	constexpr double angry_ring_interval = 1.8; // 第二階段
 	constexpr int ring_count = 8;
-	constexpr int paper_damage = 12;
+	constexpr int keyboard_damage = 12;
 	constexpr double summon_interval = 15;
 	constexpr int summon_count = 4;
 	constexpr double drop_interval = 3.5;
@@ -85,7 +85,7 @@ BossHeart::shoot_ring(const Point &me, std::vector<std::unique_ptr<Projectile>> 
 	for(int i = 0; i < BossSetting::ring_count; ++i) {
 		double angle = ring_angle + 2 * ALLEGRO_PI * i / BossSetting::ring_count;
 		projectiles.push_back(std::make_unique<Projectile>(
-			ProjectileType::BOSS_PAPER, me, std::cos(angle), std::sin(angle), BossSetting::paper_damage));
+			ProjectileType::BOSS_KEYBOARD, me, std::cos(angle), std::sin(angle), BossSetting::keyboard_damage));
 	}
 	ring_angle += ALLEGRO_PI / BossSetting::ring_count; // 轉半個空隙（兩發之間是 2π / ring_count）
 }

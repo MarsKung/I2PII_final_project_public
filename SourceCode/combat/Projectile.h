@@ -11,7 +11,7 @@ enum class ProjectileType {
 	ARROW,       // 弓箭塔的箭
 	SHELL,       // 火砲塔的砲彈，打到敵人會爆炸，打到障礙物只會消失
 	ENEMY_ARROW, // 骨甲獵人的箭，只會打到主角
-	BOSS_PAPER   // 魔王丟的考卷，只會打到主角
+	BOSS_KEYBOARD // 魔王丟的鍵盤，只會打到主角
 };
 
 // 會飛的東西，打到目標或障礙物就消失
@@ -23,7 +23,7 @@ public:
 	void draw() override;
 	void destroy() { alive = false; }
 	bool is_alive() const { return alive; }
-	bool is_from_enemy() const { return type == ProjectileType::ENEMY_ARROW || type == ProjectileType::BOSS_PAPER; }
+	bool is_from_enemy() const { return type == ProjectileType::ENEMY_ARROW || type == ProjectileType::BOSS_KEYBOARD; }
 	int get_damage() const { return damage; }
 	double get_splash_radius() const; // 爆炸範圍，0 表示只打一隻
 	Point get_position() const { return Point(shape->center_x(), shape->center_y()); }
@@ -35,7 +35,7 @@ private:
 	int damage;
 	bool alive;
 	int token;   // 主角的子彈要顯示哪一段程式碼
-	double spin; // 考卷轉到哪個角度
+	double spin; // 鍵盤轉到哪個角度
 };
 
 #endif

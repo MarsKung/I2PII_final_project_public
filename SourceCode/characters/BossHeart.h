@@ -22,7 +22,7 @@ private:
 	void shoot_ring(const Point &me, std::vector<std::unique_ptr<Projectile>> &projectiles);
 private:
 	double ring_timer, summon_timer, drop_timer;
-	double ring_angle;              // 每次丟考卷時轉一點角度，空隙才不會都在同一個地方
+	double ring_angle;              // 每次丟鍵盤時轉一點角度，空隙才不會都在同一個地方
 	int summons;                    // 還沒叫出來的狼
 	int damage_in_window;           // 這一小段時間已經扣了多少血
 	double window_timer;            // 再幾秒重新計算
