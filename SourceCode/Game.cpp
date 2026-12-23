@@ -8,12 +8,18 @@
 #include "scenes/BossScene.h"
 #include "scenes/VillageScene.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <ctime>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_image.h>
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_ttf.h>
+
+#ifdef _WIN32
+// Windows 的函式（在 user32 裡，g++ 預設就會連結）。只要這一個，所以不 include 整個 windows.h
+extern "C" __declspec(dllimport) int __stdcall SetProcessDPIAware(void);
+#endif
 
 namespace GameSetting {
 	constexpr double fade_time = 0.4; // 淡出和淡入各要幾秒
@@ -27,6 +33,11 @@ Game::Game() :
 	DataCenter *DC = DataCenter::get_instance();
 	srand(time(nullptr));
 
+#ifdef _WIN32
+	// 告訴 Windows 我們自己會處理高解析度螢幕。
+	// 沒有這行的話，螢幕縮放設成 200% 時 Windows 會把整個視窗硬拉大兩倍，畫面和字都會糊
+	SetProcessDPIAware();
+#endif
 	GAME_ASSERT(al_init(), "failed to initialize allegro.");
 	GAME_ASSERT(al_init_primitives_addon(), "failed to initialize primitives addon.");
 	GAME_ASSERT(al_init_font_addon(), "failed to initialize font addon.");
@@ -35,7 +46,13 @@ Game::Game() :
 	GAME_ASSERT(al_install_keyboard(), "failed to install keyboard.");
 	GAME_ASSERT(al_install_mouse(), "failed to install mouse.");
 
-	display = al_create_display(DC->window_width, DC->window_height);
+	// 預設的視窗不能拉大、最大化按鈕也是灰的，要加上 ALLEGRO_RESIZABLE
+	al_set_new_display_flags(ALLEGRO_WINDOWED | ALLEGRO_RESIZABLE);
+	// 反鋸齒：圓形、斜線的邊緣比較平滑（顯示卡不支援就算了）
+	al_set_new_display_option(ALLEGRO_SAMPLE_BUFFERS, 1, ALLEGRO_SUGGEST);
+	al_set_new_display_option(ALLEGRO_SAMPLES, 4, ALLEGRO_SUGGEST);
+	double scale = get_start_scale();
+	display = al_create_display(static_cast<int>(DC->window_width * scale), static_cast<int>(DC->window_height * scale));
 	GAME_ASSERT(display != nullptr, "failed to create display.");
 	timer = al_create_timer(1.0 / DC->FPS);
 	GAME_ASSERT(timer != nullptr, "failed to create timer.");
@@ -48,7 +65,9 @@ Game::Game() :
 	al_register_event_source(event_queue, al_get_mouse_event_source());
 	al_register_event_source(event_queue, al_get_timer_event_source(timer));
 
-	FontCenter::get_instance()->init();
+	double left, top;
+	get_viewport(scale, left, top);
+	FontCenter::get_instance()->init(scale);
 	AudioCenter::get_instance()->init();
 	create_buttons();
 	al_start_timer(timer);
@@ -212,6 +231,14 @@ Game::handle_event(const ALLEGRO_EVENT &event) {
 		case ALLEGRO_EVENT_DISPLAY_CLOSE:
 			running = false;
 			break;
+		case ALLEGRO_EVENT_DISPLAY_RESIZE:
+		{
+			al_acknowledge_resize(display); // 告訴 Allegro 視窗大小變了，不然畫面不會跟著變
+			double scale, left, top;
+			get_viewport(scale, left, top);
+			FontCenter::get_instance()->set_scale(scale); // 字型照新的大小重新載入
+			break;
+		}
 		case ALLEGRO_EVENT_DISPLAY_SWITCH_OUT:
 			// 切到別的視窗時收不到放開按鍵的事件，所以直接清掉
 			DC->clear_input();
@@ -223,9 +250,13 @@ Game::handle_event(const ALLEGRO_EVENT &event) {
 		case ALLEGRO_EVENT_KEY_UP:
 			DC->key_state[event.keyboard.keycode] = false;
 			break;
-		case ALLEGRO_EVENT_MOUSE_AXES:
-			DC->mouse = Point(event.mouse.x, event.mouse.y);
+		case ALLEGRO_EVENT_MOUSE_AXES: {
+			// 視窗放大後，滑鼠的位置要換回 960 × 640 裡的座標，按鈕和瞄準才會對
+			double scale, left, top;
+			get_viewport(scale, left, top);
+			DC->mouse = Point((event.mouse.x - left) / scale, (event.mouse.y - top) / scale);
 			break;
+		}
 		case ALLEGRO_EVENT_MOUSE_BUTTON_DOWN:
 			if(event.mouse.button < DataCenter::MOUSE_BUTTON_MAX) {
 				DC->mouse_state[event.mouse.button] = true;
@@ -354,6 +385,23 @@ Game::show_message(const std::string &text) {
 void
 Game::draw() {
 	DataCenter *DC = DataCenter::get_instance();
+	double scale, left, top;
+	get_viewport(scale, left, top);
+	int display_w = al_get_display_width(display), display_h = al_get_display_height(display);
+
+	// 比例和視窗不合的地方塗黑
+	al_set_target_backbuffer(display);
+	al_set_clipping_rectangle(0, 0, display_w, display_h);
+	al_clear_to_color(al_map_rgb(0, 0, 0));
+	// 之後只畫在中間的遊戲區域；所有東西照舊用 960 × 640 的座標畫，transform 會把它放大到視窗的大小。
+	// 直接用螢幕的解析度畫，不是畫好小張再拉大，所以圖和字都是清楚的
+	al_set_clipping_rectangle(std::lround(left), std::lround(top),
+		std::lround(DC->window_width * scale), std::lround(DC->window_height * scale));
+	ALLEGRO_TRANSFORM screen_transform;
+	al_identity_transform(&screen_transform);
+	al_scale_transform(&screen_transform, scale, scale);
+	al_translate_transform(&screen_transform, left, top);
+	al_use_transform(&screen_transform);
 	al_clear_to_color(al_map_rgb(24, 20, 28));
 	switch(state) {
 		case State::MENU: draw_menu(); break;
@@ -378,6 +426,31 @@ Game::draw() {
 	al_flip_display();
 }
 
+// 一開始的視窗開多大：照螢幕縮放（200% 就開兩倍大），但不能超出螢幕
+double
+Game::get_start_scale() const {
+	DataCenter *DC = DataCenter::get_instance();
+	double scale = al_get_monitor_dpi(0) / 96.0;
+	ALLEGRO_MONITOR_INFO info;
+	if(al_get_monitor_info(0, &info)) {
+		// 留一些空間給工作列和視窗的標題列
+		double fit = std::min((info.x2 - info.x1) * 0.9 / DC->window_width, (info.y2 - info.y1) * 0.85 / DC->window_height);
+		scale = std::min(scale, fit);
+	}
+	return std::max(1.0, scale);
+}
+
+// 算出遊戲畫面要放大幾倍、放在視窗的哪裡
+void
+Game::get_viewport(double &scale, double &left, double &top) const {
+	DataCenter *DC = DataCenter::get_instance();
+	double w = al_get_display_width(display), h = al_get_display_height(display);
+	scale = std::min(w / DC->window_width, h / DC->window_height);
+	if(scale <= 0) scale = 1; // 視窗被縮到最小時避免除以 0
+	left = (w - DC->window_width * scale) / 2;
+	top = (h - DC->window_height * scale) / 2;
+}
+
 void
 Game::draw_menu() {
 	DataCenter *DC = DataCenter::get_instance();
@@ -385,10 +458,10 @@ Game::draw_menu() {
 	double x = DC->window_width / 2.0;
 	al_draw_bitmap(ImageCenter::get_instance()->get("./assets/image/title_bg.png"), 0, 0, 0);
 	// 先畫一層黑色的字當影子，標題比較清楚
-	al_draw_text(FC->noto_sans[FontSize::TITLE], al_map_rgb(20, 10, 10), x + 4, 134, ALLEGRO_ALIGN_CENTRE, "餘燼守望者");
-	al_draw_text(FC->noto_sans[FontSize::TITLE], al_map_rgb(255, 150, 60), x, 130, ALLEGRO_ALIGN_CENTRE, "餘燼守望者");
+	draw_text(FC->noto_sans[FontSize::TITLE], al_map_rgb(20, 10, 10), x + 4, 134, ALLEGRO_ALIGN_CENTRE, "餘燼守望者");
+	draw_text(FC->noto_sans[FontSize::TITLE], al_map_rgb(255, 150, 60), x, 130, ALLEGRO_ALIGN_CENTRE, "餘燼守望者");
 	// 中文輸入法會把 WASD 吃掉
-	al_draw_text(
+	draw_text(
 		FC->noto_sans[FontSize::MEDIUM], al_map_rgb(180, 180, 180),
 		DC->window_width / 2.0, 560, ALLEGRO_ALIGN_CENTRE, "開始前請先切換成英文輸入法");
 }
@@ -419,20 +492,21 @@ Game::draw_about(int page) {
 			"製作：林湘貿、龔振宇",
 			"字型：Noto Sans TC（SIL Open Font License 1.1）",
 			"圖片及音效：Google Gemini 生成",
-			"音樂：公眾領域的管弦樂錄音（按「音樂來源」看詳細資料）"
+			"音樂：公眾領域的管弦樂錄音及 Kevin MacLeod（按「音樂來源」看詳細資料）"
 		}
 	};
 	const char *titles[2] = {"操作說明", "遊戲簡介"};
-	al_draw_text(FC->noto_sans[FontSize::LARGE], al_map_rgb(255, 255, 255), x, 40, ALLEGRO_ALIGN_CENTRE, titles[page]);
+	draw_text(FC->noto_sans[FontSize::LARGE], al_map_rgb(255, 255, 255), x, 40, ALLEGRO_ALIGN_CENTRE, titles[page]);
 	double y = 130;
 	for(const std::string &line : pages[page]) {
-		al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(230, 230, 230), x, y, ALLEGRO_ALIGN_CENTRE, line.c_str());
+		draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(230, 230, 230), x, y, ALLEGRO_ALIGN_CENTRE, line.c_str());
 		y += 42;
 	}
-	al_draw_textf(FC->noto_sans[FontSize::SMALL], al_map_rgb(160, 160, 160), x, 530, ALLEGRO_ALIGN_CENTRE, "%d / 2", page + 1);
+	draw_textf(FC->noto_sans[FontSize::SMALL], al_map_rgb(160, 160, 160), x, 530, ALLEGRO_ALIGN_CENTRE, "%d / 2", page + 1);
 }
 
 // 五首背景音樂的曲名、作曲家、演奏者、授權和來源（完整的網址寫在 CREDITS.md）
+// 魔王房和結局的 Jingle Bells 是 CC BY 3.0，一定要標示 Kevin MacLeod，不能拿掉
 void
 Game::draw_credits() {
 	DataCenter *DC = DataCenter::get_instance();
@@ -450,23 +524,23 @@ Game::draw_credits() {
 		{"戰鬥：葛利格《皮爾金》〈山魔王的宮殿〉",
 			"演奏：捷克國家交響樂團（Musopen Symphony Orchestra）　授權：公眾領域",
 			"https://commons.wikimedia.org/?curid=22076988"},
-		{"魔王：德弗札克《新世界交響曲》第四樂章",
-			"演奏：Musopen 提供（檔案頁未註明樂團）　授權：公眾領域",
-			"https://commons.wikimedia.org/?curid=3432822"},
-		{"結局：德弗札克《新世界交響曲》第二樂章",
-			"演奏：Musopen 提供（檔案頁未註明樂團）　授權：公眾領域",
-			"https://commons.wikimedia.org/?curid=3432368"}
+		{"魔王：Jingle Bells (Calm)",
+			"編曲及演奏：Kevin MacLeod（incompetech.com）　授權：CC BY 3.0",
+			"https://commons.wikimedia.org/?curid=433370"},
+		{"結局：Jingle Bells (90bpm)",
+			"編曲及演奏：Kevin MacLeod（incompetech.com）　授權：CC BY 3.0",
+			"https://commons.wikimedia.org/?curid=433371"}
 	};
 	double x = DC->window_width / 2.0, y = 92;
-	al_draw_text(FC->noto_sans[FontSize::LARGE], al_map_rgb(255, 255, 255), x, 20, ALLEGRO_ALIGN_CENTRE, "音樂來源");
+	draw_text(FC->noto_sans[FontSize::LARGE], al_map_rgb(255, 255, 255), x, 20, ALLEGRO_ALIGN_CENTRE, "音樂來源");
 	for(const Track &t : tracks) {
-		al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(255, 200, 120), x, y, ALLEGRO_ALIGN_CENTRE, t.title);
-		al_draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(225, 225, 225), x, y + 32, ALLEGRO_ALIGN_CENTRE, t.detail);
-		al_draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(150, 190, 255), x, y + 52, ALLEGRO_ALIGN_CENTRE, t.url);
+		draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(255, 200, 120), x, y, ALLEGRO_ALIGN_CENTRE, t.title);
+		draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(225, 225, 225), x, y + 32, ALLEGRO_ALIGN_CENTRE, t.detail);
+		draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(150, 190, 255), x, y + 52, ALLEGRO_ALIGN_CENTRE, t.url);
 		y += 90;
 	}
-	al_draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(170, 170, 170), x, 534, ALLEGRO_ALIGN_CENTRE,
-		"錄音來自 Wikimedia Commons 和 Musopen（musopen.org），遊戲中使用的是截取的片段。完整資料見 CREDITS.md");
+	draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(170, 170, 170), x, 534, ALLEGRO_ALIGN_CENTRE,
+		"錄音來自 Wikimedia Commons、Musopen 和 incompetech.com，部分為截取的片段。完整資料見 CREDITS.md");
 }
 
 void
@@ -483,9 +557,9 @@ Game::draw_story() {
 
 	al_draw_bitmap(ImageCenter::get_instance()->get(images[page]), 0, 0, 0);
 	al_draw_filled_rectangle(0, 460, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 150));
-	al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(245, 235, 220), x, 488, ALLEGRO_ALIGN_CENTRE, lines[page][0]);
-	al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(245, 235, 220), x, 528, ALLEGRO_ALIGN_CENTRE, lines[page][1]);
-	al_draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(170, 170, 170), x, 600, ALLEGRO_ALIGN_CENTRE, "E 或左鍵：下一頁　　空白鍵：跳過");
+	draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(245, 235, 220), x, 488, ALLEGRO_ALIGN_CENTRE, lines[page][0]);
+	draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(245, 235, 220), x, 528, ALLEGRO_ALIGN_CENTRE, lines[page][1]);
+	draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(170, 170, 170), x, 600, ALLEGRO_ALIGN_CENTRE, "E 或左鍵：下一頁　　空白鍵：跳過");
 }
 
 void
@@ -502,9 +576,9 @@ Game::draw_settings() {
 	if(settings_back == State::PAUSE) scene->draw();
 	else al_draw_bitmap(ImageCenter::get_instance()->get("./assets/image/title_bg.png"), 0, 0, 0);
 	al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 170));
-	al_draw_text(FC->noto_sans[FontSize::LARGE], white, x, 100, ALLEGRO_ALIGN_CENTRE, "Settings");
-	al_draw_textf(FC->noto_sans[FontSize::MEDIUM], white, x, 215, ALLEGRO_ALIGN_CENTRE, "音樂音量：%d%%", music);
-	al_draw_textf(FC->noto_sans[FontSize::MEDIUM], white, x, 355, ALLEGRO_ALIGN_CENTRE, "音效音量：%d%%", sound);
+	draw_text(FC->noto_sans[FontSize::LARGE], white, x, 100, ALLEGRO_ALIGN_CENTRE, "Settings");
+	draw_textf(FC->noto_sans[FontSize::MEDIUM], white, x, 215, ALLEGRO_ALIGN_CENTRE, "音樂音量：%d%%", music);
+	draw_textf(FC->noto_sans[FontSize::MEDIUM], white, x, 355, ALLEGRO_ALIGN_CENTRE, "音效音量：%d%%", sound);
 }
 
 // 看現在在哪個畫面、第幾關，決定放哪一首。換場景時畫面變黑，音樂也跟著變小聲
@@ -534,10 +608,10 @@ Game::draw_popup(const char *title, const std::vector<std::string> &lines) {
 
 	scene->draw();
 	al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 170));
-	al_draw_text(FC->noto_sans[FontSize::LARGE], al_map_rgb(255, 255, 255), x, 130, ALLEGRO_ALIGN_CENTRE, title);
+	draw_text(FC->noto_sans[FontSize::LARGE], al_map_rgb(255, 255, 255), x, 130, ALLEGRO_ALIGN_CENTRE, title);
 	double y = 220;
 	for(const std::string &line : lines) {
-		al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(230, 230, 230), x, y, ALLEGRO_ALIGN_CENTRE, line.c_str());
+		draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(230, 230, 230), x, y, ALLEGRO_ALIGN_CENTRE, line.c_str());
 		y += 40;
 	}
 }
@@ -562,5 +636,5 @@ Game::draw_cheats() {
 	if(god_mode) text += "[無敵] ";
 	if(speed > 1) text += "[加速] ";
 	if(message_timer > 0) text += message;
-	al_draw_text(font, al_map_rgb(255, 240, 90), 10, 44, 0, text.c_str()); // y 太小會蓋到魔王的血條
+	draw_text(font, al_map_rgb(255, 240, 90), 10, 44, 0, text.c_str()); // y 太小會蓋到魔王的血條
 }

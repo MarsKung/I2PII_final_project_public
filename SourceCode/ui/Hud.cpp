@@ -34,13 +34,13 @@ Hud::draw() {
 	energy_bar.draw();
 	exp_bar.draw();
 
-	al_draw_textf(medium, white, 246, top + 2, 0, "Lv %d", hero.get_level());
-	al_draw_textf(small, al_map_rgb(250, 210, 80), 246, top + 33, 0, "金幣 %d", hero.get_gold());
-	al_draw_textf(small, al_map_rgb(255, 140, 140), 246, top + 54, 0, "藥水 %d（Q）", hero.get_potions());
+	draw_textf(medium, white, 246, top + 2, 0, "Lv %d", hero.get_level());
+	draw_textf(small, al_map_rgb(250, 210, 80), 246, top + 33, 0, "金幣 %d", hero.get_gold());
+	draw_textf(small, al_map_rgb(255, 140, 140), 246, top + 54, 0, "藥水 %d（Q）", hero.get_potions());
 	hotbar.draw();
 	draw_dash(top);
-	al_draw_text(medium, white, right, top + 6, ALLEGRO_ALIGN_RIGHT, title.c_str());
-	al_draw_text(medium, white, right, top + 40, ALLEGRO_ALIGN_RIGHT, info.c_str());
+	draw_text(medium, white, right, top + 6, ALLEGRO_ALIGN_RIGHT, title.c_str());
+	draw_text(medium, white, right, top + 40, ALLEGRO_ALIGN_RIGHT, info.c_str());
 	quest_tracker.draw();
 }
 
@@ -59,8 +59,8 @@ Hud::draw_dash(double top) {
 		al_draw_filled_rectangle(left, y + h * (1 - rate), left + w, y + h, al_map_rgba(110, 90, 30, 200));
 	}
 	al_draw_rectangle(left, y, left + w, y + h, ready ? al_map_rgb(200, 200, 200) : al_map_rgb(140, 140, 140), 1);
-	al_draw_text(small, ready ? al_map_rgb(255, 255, 255) : al_map_rgb(170, 170, 170), left + w / 2, y + 8,
+	draw_text(small, ready ? al_map_rgb(255, 255, 255) : al_map_rgb(170, 170, 170), left + w / 2, y + 8,
 		ALLEGRO_ALIGN_CENTRE, "右鍵 衝刺");
-	if(ready) al_draw_text(small, al_map_rgb(140, 230, 140), left + w / 2, y + 32, ALLEGRO_ALIGN_CENTRE, "可以用");
-	else al_draw_textf(small, al_map_rgb(255, 220, 120), left + w / 2, y + 32, ALLEGRO_ALIGN_CENTRE, "冷卻 %.1f 秒", cooldown);
+	if(ready) draw_text(small, al_map_rgb(140, 230, 140), left + w / 2, y + 32, ALLEGRO_ALIGN_CENTRE, "可以用");
+	else draw_textf(small, al_map_rgb(255, 220, 120), left + w / 2, y + 32, ALLEGRO_ALIGN_CENTRE, "冷卻 %.1f 秒", cooldown);
 }

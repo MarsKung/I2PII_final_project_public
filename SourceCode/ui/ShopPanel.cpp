@@ -38,8 +38,8 @@ ShopPanel::draw() {
 	int count = items.size();
 
 	al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 190));
-	al_draw_text(font, white, ShopPanelSetting::left, 48, 0, "商店");
-	al_draw_textf(
+	draw_text(font, white, ShopPanelSetting::left, 48, 0, "商店");
+	draw_textf(
 		font, al_map_rgb(250, 210, 80), ShopPanelSetting::left + ShopPanelSetting::width, 48, ALLEGRO_ALIGN_RIGHT,
 		"金幣 %d　藥水 %d", hero.get_gold(), hero.get_potions());
 
@@ -52,12 +52,12 @@ ShopPanel::draw() {
 		double y = r.y1 + 7;
 		al_draw_filled_rectangle(r.x1, r.y1, r.x2, r.y2, back);
 		if(i == count) {
-			al_draw_text(font, color, r.center_x(), y, ALLEGRO_ALIGN_CENTRE, "離開");
+			draw_text(font, color, r.center_x(), y, ALLEGRO_ALIGN_CENTRE, "離開");
 			continue;
 		}
-		al_draw_text(font, color, r.x1 + 16, y, 0, items[i].name.c_str());
-		al_draw_text(font, color, r.x1 + 180, y, 0, items[i].description.c_str());
-		if(shop.is_owned(i, hero)) al_draw_text(font, color, r.x2 - 16, y, ALLEGRO_ALIGN_RIGHT, "不用買");
-		else al_draw_textf(font, color, r.x2 - 16, y, ALLEGRO_ALIGN_RIGHT, "%d 金", items[i].price);
+		draw_text(font, color, r.x1 + 16, y, 0, items[i].name.c_str());
+		draw_text(font, color, r.x1 + 180, y, 0, items[i].description.c_str());
+		if(shop.is_owned(i, hero)) draw_text(font, color, r.x2 - 16, y, ALLEGRO_ALIGN_RIGHT, "不用買");
+		else draw_textf(font, color, r.x2 - 16, y, ALLEGRO_ALIGN_RIGHT, "%d 金", items[i].price);
 	}
 }

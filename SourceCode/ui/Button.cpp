@@ -36,8 +36,8 @@ Button::draw() {
 	ALLEGRO_COLOR color = hovered ? al_map_rgb(200, 100, 40) : al_map_rgb(90, 60, 50);
 
 	al_draw_filled_rectangle(area.x1 - grow, area.y1 - grow, area.x2 + grow, area.y2 + grow, color);
-	al_draw_text(
+	draw_text(
 		font, al_map_rgb(255, 255, 255),
-		area.center_x(), area.center_y() - al_get_font_line_height(font) / 2.0,
+		area.center_x(), area.center_y() - get_font_line_height(font) / 2.0,
 		ALLEGRO_ALIGN_CENTRE, text.c_str());
 }

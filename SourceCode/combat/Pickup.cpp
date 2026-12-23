@@ -55,7 +55,7 @@ Pickup::draw() {
 			al_draw_filled_rectangle(x - 11, y - 13, x + 11, y + 13, al_map_rgb(240, 240, 232));
 			al_draw_rectangle(x - 11, y - 13, x + 11, y + 13, al_map_rgb(150, 150, 150), 1);
 			for(int i = 0; i < 4; ++i) al_draw_line(x - 8, y - 4 + i * 5, x + 8, y - 4 + i * 5, al_map_rgb(150, 150, 170), 1);
-			al_draw_text(FontCenter::get_instance()->noto_sans[FontSize::SMALL], al_map_rgb(220, 40, 40), x + 10, y - 16, ALLEGRO_ALIGN_RIGHT, "59");
+			draw_text(FontCenter::get_instance()->noto_sans[FontSize::SMALL], al_map_rgb(220, 40, 40), x + 10, y - 16, ALLEGRO_ALIGN_RIGHT, "59");
 			break;
 	}
 }

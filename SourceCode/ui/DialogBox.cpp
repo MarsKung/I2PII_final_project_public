@@ -65,8 +65,8 @@ DialogBox::draw() {
 	al_draw_rectangle(left, top, right, bottom, al_map_rgb(220, 180, 120), 2);
 	ALLEGRO_BITMAP *image = ImageCenter::get_instance()->get(portrait);
 	al_draw_bitmap(image, left + 66 - al_get_bitmap_width(image) / 2.0, bottom - 20 - al_get_bitmap_height(image), 0);
-	al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(255, 190, 110), left + 136, top + 16, 0, speaker.c_str());
+	draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(255, 190, 110), left + 136, top + 16, 0, speaker.c_str());
 	std::string text = lines[now].substr(0, get_shown_bytes());
-	al_draw_text(FC->noto_sans[FontSize::MEDIUM], white, left + 136, top + 56, 0, text.c_str());
-	al_draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(170, 170, 170), right - 14, bottom - 28, ALLEGRO_ALIGN_RIGHT, "按 E 繼續");
+	draw_text(FC->noto_sans[FontSize::MEDIUM], white, left + 136, top + 56, 0, text.c_str());
+	draw_text(FC->noto_sans[FontSize::SMALL], al_map_rgb(170, 170, 170), right - 14, bottom - 28, ALLEGRO_ALIGN_RIGHT, "按 E 繼續");
 }

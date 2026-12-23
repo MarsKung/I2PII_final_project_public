@@ -18,7 +18,11 @@ ALLEGRO_BITMAP*
 ImageCenter::get(const std::string &path) {
 	std::map<std::string, ALLEGRO_BITMAP*>::iterator it = bitmaps.find(path);
 	if(it == bitmaps.end()) {
+		// 畫面放大、角色縮放旋轉時用線性內插，圖片邊緣才不會一格一格的
+		int old_flags = al_get_new_bitmap_flags();
+		al_set_new_bitmap_flags(old_flags | ALLEGRO_MIN_LINEAR | ALLEGRO_MAG_LINEAR);
 		ALLEGRO_BITMAP *bitmap = al_load_bitmap(path.c_str());
+		al_set_new_bitmap_flags(old_flags);
 		GAME_ASSERT(bitmap != nullptr, "cannot find image: %s.", path.c_str());
 		bitmaps[path] = bitmap;
 		return bitmap;

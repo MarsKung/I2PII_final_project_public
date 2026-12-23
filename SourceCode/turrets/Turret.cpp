@@ -114,7 +114,7 @@ Turret::draw() {
 	double w = al_get_bitmap_width(image), h = al_get_bitmap_height(image);
 	draw_shadow(x, y + 14, w * 0.9);
 	al_draw_bitmap(image, x - w / 2, y + 16 - h, 0); // 底部對齊放下去的位置
-	if(level >= 2) al_draw_text(font, al_map_rgb(255, 230, 120), x, y + 22, ALLEGRO_ALIGN_CENTRE, "Lv2");
+	if(level >= 2) draw_text(font, al_map_rgb(255, 230, 120), x, y + 22, ALLEGRO_ALIGN_CENTRE, "Lv2");
 
 	// 剩餘時間
 	al_draw_filled_rectangle(x - 15, y + 18, x + 15, y + 22, al_map_rgb(40, 40, 40));

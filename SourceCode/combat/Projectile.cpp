@@ -71,18 +71,18 @@ Projectile::draw_code(bool strong) {
 	const char *text = ProjectileSetting::tokens[token];
 	const int *c = ProjectileSetting::colors[token];
 	double x = shape->center_x(), y = shape->center_y();
-	double h = al_get_font_line_height(font);
+	double h = get_font_line_height(font);
 	for(int i = 2; i >= 1; --i) {
 		float alpha = 0.35f / i;
 		ALLEGRO_COLOR ghost = al_map_rgba_f(c[0] / 255.0f * alpha, c[1] / 255.0f * alpha, c[2] / 255.0f * alpha, alpha);
-		al_draw_text(font, ghost, x - dir_x * 10 * i, y - dir_y * 10 * i - h / 2, ALLEGRO_ALIGN_CENTRE, text);
+		draw_text(font, ghost, x - dir_x * 10 * i, y - dir_y * 10 * i - h / 2, ALLEGRO_ALIGN_CENTRE, text);
 	}
 	if(strong) {
-		double half = al_get_text_width(font, text) / 2.0 + 4;
+		double half = get_text_width(font, text) / 2.0 + 4;
 		al_draw_filled_rectangle(x - half, y - h / 2 - 1, x + half, y + h / 2 + 1, al_map_rgb(30, 30, 30));
 		al_draw_rectangle(x - half, y - h / 2 - 1, x + half, y + h / 2 + 1, al_map_rgb(0, 122, 204), 1);
 	}
-	al_draw_text(font, al_map_rgb(c[0], c[1], c[2]), x, y - h / 2, ALLEGRO_ALIGN_CENTRE, text);
+	draw_text(font, al_map_rgb(c[0], c[1], c[2]), x, y - h / 2, ALLEGRO_ALIGN_CENTRE, text);
 }
 
 void

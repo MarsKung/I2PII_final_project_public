@@ -16,7 +16,7 @@ NPC::draw() {
 	double w = al_get_bitmap_width(bitmap), h = al_get_bitmap_height(bitmap);
 	draw_shadow(get_x(), get_y() + 14, 34);
 	al_draw_bitmap(bitmap, get_x() - w / 2, get_y() + 16 - h, 0);
-	al_draw_text(font, al_map_rgb(255, 255, 255), get_x(), get_y() + 14 - h - 20, ALLEGRO_ALIGN_CENTRE, name.c_str());
+	draw_text(font, al_map_rgb(255, 255, 255), get_x(), get_y() + 14 - h - 20, ALLEGRO_ALIGN_CENTRE, name.c_str());
 }
 
 void
@@ -29,5 +29,5 @@ NPC::draw_quest_mark() const {
 	al_draw_filled_circle(x, y, 16 + 4 * glow, al_map_rgba_f(a, 0.8f * a, 0.2f * a, a));
 	al_draw_filled_circle(x, y, 13, al_map_rgb(255, 205, 60));
 	al_draw_circle(x, y, 13, al_map_rgb(120, 60, 10), 2);
-	al_draw_text(font, al_map_rgb(90, 40, 0), x, y - 14, ALLEGRO_ALIGN_CENTRE, "!");
+	draw_text(font, al_map_rgb(90, 40, 0), x, y - 14, ALLEGRO_ALIGN_CENTRE, "!");
 }

@@ -20,8 +20,8 @@ Bar::draw() {
 	al_draw_filled_rectangle(x, y, x + width, y + height, al_map_rgb(45, 40, 40));
 	al_draw_filled_rectangle(x, y, x + filled, y + height, color);
 	al_draw_rectangle(x, y, x + width, y + height, al_map_rgb(200, 200, 200), 1);
-	al_draw_textf(
+	draw_textf(
 		font, al_map_rgb(255, 255, 255),
-		x + width / 2, y + (height - al_get_font_line_height(font)) / 2,
+		x + width / 2, y + (height - get_font_line_height(font)) / 2,
 		ALLEGRO_ALIGN_CENTRE, "%s %d / %d", label.c_str(), value, max_value);
 }

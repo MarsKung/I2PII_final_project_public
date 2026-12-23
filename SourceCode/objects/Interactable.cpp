@@ -18,7 +18,7 @@ void
 Interactable::draw_prompt() const {
 	ALLEGRO_FONT *font = FontCenter::get_instance()->noto_sans[FontSize::SMALL];
 	std::string text = get_prompt();
-	double half = al_get_text_width(font, text.c_str()) / 2.0 + 8, y = get_y() - 78;
+	double half = get_text_width(font, text.c_str()) / 2.0 + 8, y = get_y() - 78;
 	al_draw_filled_rectangle(get_x() - half, y, get_x() + half, y + 24, al_map_rgba(0, 0, 0, 200));
-	al_draw_text(font, al_map_rgb(255, 235, 150), get_x(), y + 2, ALLEGRO_ALIGN_CENTRE, text.c_str());
+	draw_text(font, al_map_rgb(255, 235, 150), get_x(), y + 2, ALLEGRO_ALIGN_CENTRE, text.c_str());
 }

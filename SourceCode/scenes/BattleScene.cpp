@@ -415,14 +415,14 @@ BattleScene::draw() {
 		ALLEGRO_FONT *font = f.big ? FC->noto_sans[FontSize::LARGE] : FC->noto_sans[FontSize::MEDIUM];
 		double y = f.pos.y - 60 - rise - (f.big ? 20 : 0);
 		// 大字先畫一層黑色的影子，比較清楚
-		if(f.big) al_draw_text(font, al_map_rgba_f(0, 0, 0, alpha * 0.8f), f.pos.x + 2, y + 2, ALLEGRO_ALIGN_CENTRE, f.text.c_str());
-		al_draw_text(font, color, f.pos.x, y, ALLEGRO_ALIGN_CENTRE, f.text.c_str());
+		if(f.big) draw_text(font, al_map_rgba_f(0, 0, 0, alpha * 0.8f), f.pos.x + 2, y + 2, ALLEGRO_ALIGN_CENTRE, f.text.c_str());
+		draw_text(font, color, f.pos.x, y, ALLEGRO_ALIGN_CENTRE, f.text.c_str());
 	}
 	if(portal.is_open() && portal.is_near(hero)) portal.draw_prompt();
 	camera.end_draw();
 
 	if(portal.is_open()) {
-		al_draw_text(
+		draw_text(
 			FontCenter::get_instance()->noto_sans[FontSize::MEDIUM], al_map_rgb(225, 190, 255),
 			DataCenter::get_instance()->window_width / 2.0, 14, ALLEGRO_ALIGN_CENTRE, get_portal_message().c_str());
 	}

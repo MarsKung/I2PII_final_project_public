@@ -46,13 +46,13 @@ CardPicker::draw() {
 	ALLEGRO_COLOR white = al_map_rgb(255, 255, 255);
 
 	al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 170));
-	al_draw_text(FC->noto_sans[FontSize::LARGE], white, DC->window_width / 2.0, 110, ALLEGRO_ALIGN_CENTRE, "升級！選一張卡片");
+	draw_text(FC->noto_sans[FontSize::LARGE], white, DC->window_width / 2.0, 110, ALLEGRO_ALIGN_CENTRE, "升級！選一張卡片");
 	for(size_t i = 0; i < cards.size(); ++i) {
 		Rectangle r = get_area(i);
 		bool hovered = r.overlap(DC->mouse);
 		al_draw_filled_rectangle(r.x1, r.y1, r.x2, r.y2, hovered ? al_map_rgb(200, 100, 40) : al_map_rgb(70, 50, 45));
 		al_draw_rectangle(r.x1, r.y1, r.x2, r.y2, al_map_rgb(255, 190, 110), 2);
-		al_draw_text(FC->noto_sans[FontSize::MEDIUM], white, r.center_x(), r.y1 + 50, ALLEGRO_ALIGN_CENTRE, cards[i]->get_name().c_str());
-		al_draw_text(FC->noto_sans[FontSize::SMALL], white, r.center_x(), r.y1 + 115, ALLEGRO_ALIGN_CENTRE, cards[i]->get_description().c_str());
+		draw_text(FC->noto_sans[FontSize::MEDIUM], white, r.center_x(), r.y1 + 50, ALLEGRO_ALIGN_CENTRE, cards[i]->get_name().c_str());
+		draw_text(FC->noto_sans[FontSize::SMALL], white, r.center_x(), r.y1 + 115, ALLEGRO_ALIGN_CENTRE, cards[i]->get_description().c_str());
 	}
 }

@@ -42,12 +42,13 @@ Camera::begin_draw() const {
 	}
 	// 取整數，不然格子之間會出現細縫
 	al_translate_transform(&t, -static_cast<int>(x) + shake_x, -static_cast<int>(y) + shake_y);
+	// 疊在原本的 transform 後面：先平移鏡頭，再照視窗大小放大
+	screen_transform = *al_get_current_transform();
+	al_compose_transform(&t, &screen_transform);
 	al_use_transform(&t);
 }
 
 void
 Camera::end_draw() const {
-	ALLEGRO_TRANSFORM t;
-	al_identity_transform(&t);
-	al_use_transform(&t);
+	al_use_transform(&screen_transform);
 }

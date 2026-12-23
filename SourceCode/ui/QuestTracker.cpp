@@ -30,6 +30,6 @@ QuestTracker::draw_quest(const Quest &quest, double y) {
 
 	// 完成之後還是顯示數量，只是變成綠色（獎勵要等回村莊找村長才拿得到）
 	ALLEGRO_COLOR color = quest.is_done() ? al_map_rgb(140, 230, 140) : al_map_rgb(240, 240, 240);
-	al_draw_textf(font, color, left + 8, y + 2, 0,
+	draw_textf(font, color, left + 8, y + 2, 0,
 		"任務 %s %d / %d", quest.get_enemy_name().c_str(), quest.get_progress(), quest.get_goal());
 }

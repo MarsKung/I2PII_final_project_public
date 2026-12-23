@@ -1,6 +1,7 @@
 #ifndef CAMERA_H_INCLUDED
 #define CAMERA_H_INCLUDED
 
+#include <allegro5/allegro.h>
 #include "../shapes/Point.h"
 
 // 鏡頭。(x, y) 是畫面左上角對應到地圖上的位置
@@ -24,6 +25,7 @@ private:
 	double x, y;
 	double view_width, view_height;
 	double shake_timer; // 大於 0 時畫面會晃
+	mutable ALLEGRO_TRANSFORM screen_transform; // begin_draw 之前的 transform（整個畫面的放大），end_draw 換回來
 };
 
 #endif

@@ -180,11 +180,12 @@ BossScene::draw_screen_extra() {
 	al_identity_transform(&t);
 	al_scale_transform(&t, scale, scale);
 	al_translate_transform(&t, w / 2, 200);
+	al_compose_transform(&t, &old); // 疊在原本的 transform 後面，視窗放大時才會跟著放大
 	al_use_transform(&t);
 	ALLEGRO_FONT *font = FC->noto_sans[FontSize::TITLE];
-	al_draw_text(font, al_map_rgba_f(0, 0, 0, 0.8f * alpha), 4, 4, ALLEGRO_ALIGN_CENTRE, "灰燼之心狂暴了！");
-	al_draw_text(font, al_map_rgba_f(alpha, 0.45f * alpha, 0.1f * alpha, alpha), 0, 0, ALLEGRO_ALIGN_CENTRE, "灰燼之心狂暴了！");
+	draw_text(font, al_map_rgba_f(0, 0, 0, 0.8f * alpha), 4, 4, ALLEGRO_ALIGN_CENTRE, "灰燼之心狂暴了！");
+	draw_text(font, al_map_rgba_f(alpha, 0.45f * alpha, 0.1f * alpha, alpha), 0, 0, ALLEGRO_ALIGN_CENTRE, "灰燼之心狂暴了！");
 	al_use_transform(&old);
-	al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgba_f(alpha, alpha, alpha, alpha), w / 2, 300,
+	draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgba_f(alpha, alpha, alpha, alpha), w / 2, 300,
 		ALLEGRO_ALIGN_CENTRE, "小心天上掉下來的電腦！");
 }
