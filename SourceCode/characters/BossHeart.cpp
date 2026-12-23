@@ -11,25 +11,33 @@ namespace BossSetting {
 	// 血量、半徑、速度、碰撞傷害、經驗、金幣
 	constexpr EnemyStats stats = {2000, 34, 55, 20, 0, 0};
 	constexpr double angry_speed = 90;
-	constexpr double ring_interval = 2.5;       // 第一階段幾秒射一圈火球
+	constexpr double ring_interval = 2.5;       // 第一階段幾秒丟一圈考卷
 	constexpr double angry_ring_interval = 1.8; // 第二階段
 	constexpr int ring_count = 8;
-	constexpr int fireball_damage = 12;
+	constexpr int paper_damage = 12;
 	constexpr double summon_interval = 15;
 	constexpr int summon_count = 4;
-	constexpr double zone_interval = 3.5;
-	constexpr int zone_count = 3;      // 一次放幾個火圈，其中一個一定在主角腳下
-	constexpr double zone_spread = 160; // 其他火圈離主角多遠
+	constexpr double drop_interval = 3.5;
+	constexpr int drop_count = 3;       // 一次砸幾台電腦，其中一台一定瞄準主角腳下
+	constexpr double drop_spread = 160; // 其他電腦離主角多遠
+	// 每 0.15 秒最多扣 35 血：散射火種一次射很多發，加起來也只算一次，才不會秒殺魔王
+	constexpr double damage_window = 0.15;
+	constexpr int max_damage_per_window = 35;
 }
 
 BossHeart::BossHeart(const Point &pos) :
 	Enemy("灰燼之心", "boss", pos, BossSetting::stats),
 	ring_timer(BossSetting::ring_interval), summon_timer(BossSetting::summon_interval),
-	zone_timer(BossSetting::zone_interval), ring_angle(0), summons(0) {}
+	drop_timer(BossSetting::drop_interval), ring_angle(0), summons(0), damage_in_window(0), window_timer(0) {}
 
 void
 BossHeart::update(const Hero &hero, const TileMap &map, std::vector<std::unique_ptr<Projectile>> &projectiles) {
 	double dt = 1.0 / DataCenter::get_instance()->FPS;
+	window_timer -= dt;
+	if(window_timer <= 0) {
+		damage_in_window = 0;
+		window_timer = BossSetting::damage_window;
+	}
 	update_timers();
 	if(is_angry()) {
 		speed = BossSetting::angry_speed;
@@ -48,16 +56,16 @@ BossHeart::update(const Hero &hero, const TileMap &map, std::vector<std::unique_
 		summon_timer = BossSetting::summon_interval;
 	}
 	if(!is_angry()) return;
-	zone_timer -= dt;
-	if(zone_timer <= 0) {
+	drop_timer -= dt;
+	if(drop_timer <= 0) {
 		Point target = hero.get_position();
-		fire_zones.push_back(target);
-		for(int i = 1; i < BossSetting::zone_count; ++i) {
+		computer_drops.push_back(target);
+		for(int i = 1; i < BossSetting::drop_count; ++i) {
 			double angle = (rand() % 360) * ALLEGRO_PI / 180;
-			fire_zones.push_back(Point(target.x + std::cos(angle) * BossSetting::zone_spread,
-				target.y + std::sin(angle) * BossSetting::zone_spread));
+			computer_drops.push_back(Point(target.x + std::cos(angle) * BossSetting::drop_spread,
+				target.y + std::sin(angle) * BossSetting::drop_spread));
 		}
-		zone_timer = BossSetting::zone_interval;
+		drop_timer = BossSetting::drop_interval;
 	}
 }
 
@@ -77,9 +85,19 @@ BossHeart::shoot_ring(const Point &me, std::vector<std::unique_ptr<Projectile>> 
 	for(int i = 0; i < BossSetting::ring_count; ++i) {
 		double angle = ring_angle + 2 * ALLEGRO_PI * i / BossSetting::ring_count;
 		projectiles.push_back(std::make_unique<Projectile>(
-			ProjectileType::BOSS_FIRE, me, std::cos(angle), std::sin(angle), BossSetting::fireball_damage));
+			ProjectileType::BOSS_PAPER, me, std::cos(angle), std::sin(angle), BossSetting::paper_damage));
 	}
 	ring_angle += ALLEGRO_PI / BossSetting::ring_count; // 轉半個空隙（兩發之間是 2π / ring_count）
+}
+
+// 這一小段時間打到的傷害加起來最多 max_damage_per_window，超過的部分不算
+void
+BossHeart::take_damage(int damage) {
+	int allowed = std::max(0, BossSetting::max_damage_per_window - damage_in_window);
+	int actual = std::min(damage, allowed);
+	if(actual <= 0) return;
+	damage_in_window += actual;
+	Enemy::take_damage(actual);
 }
 
 int
@@ -90,9 +108,9 @@ BossHeart::take_summons() {
 }
 
 std::vector<Point>
-BossHeart::take_fire_zones() {
-	std::vector<Point> result = fire_zones;
-	fire_zones.clear();
+BossHeart::take_computer_drops() {
+	std::vector<Point> result = computer_drops;
+	computer_drops.clear();
 	return result;
 }
 

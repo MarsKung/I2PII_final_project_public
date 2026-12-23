@@ -20,6 +20,7 @@ struct StageConfig {
 	std::vector<EnemyGroup> enemies;
 	double time;     // 要撐幾秒，0 表示沒有時間限制
 	int mimic_count; // 一開始藏幾隻寶箱怪
+	int paper_count; // 地上有幾張考卷
 };
 
 #endif

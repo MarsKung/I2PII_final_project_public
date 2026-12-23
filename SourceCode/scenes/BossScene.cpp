@@ -5,11 +5,14 @@
 #include "../data/AudioCenter.h"
 #include "../data/DataCenter.h"
 #include "../data/FontCenter.h"
+#include "../data/ImageCenter.h"
 
 namespace BossSceneSetting {
-	constexpr double zone_radius = 60;
-	constexpr double zone_delay = 1.2; // 出現之後幾秒爆炸
-	constexpr int zone_damage = 20;
+	constexpr double drop_radius = 60;
+	constexpr double drop_delay = 1.2; // 地上出現紅圈之後幾秒砸下來
+	constexpr int drop_damage = 20;
+	constexpr double drop_height = 360; // 電腦從多高的地方開始掉
+	constexpr double drop_shake = 0.25; // 砸到地上時畫面晃幾秒
 	constexpr double summon_distance = 70;
 	// 變身演出
 	constexpr double rage_show_time = 2.2; // 整段演出幾秒
@@ -49,7 +52,7 @@ BossScene::start_rage() {
 	AudioCenter::get_instance()->play_sound("explosion");
 }
 
-// 魔王倒下後，牠叫出來的狼和還在飛的火球一起消失。
+// 魔王倒下後，牠叫出來的狼和還在飛的考卷一起消失。
 // 不能在 on_enemy_killed 裡做，因為那時候 remove_dead 還在跑 enemies 的迴圈
 void
 BossScene::update_after_boss() {
@@ -75,17 +78,24 @@ BossScene::update_stage() {
 		enemies.push_back(std::move(wolf));
 	}
 
-	for(const Point &p : boss->take_fire_zones()) fire_zones.push_back({p, BossSceneSetting::zone_delay});
-	for(size_t i = 0; i < fire_zones.size(); ) {
-		fire_zones[i].timer -= dt;
-		if(fire_zones[i].timer > 0) {
+	for(const Point &p : boss->take_computer_drops()) computer_drops.push_back({p, BossSceneSetting::drop_delay});
+	bool smashed = false;
+	for(size_t i = 0; i < computer_drops.size(); ) {
+		computer_drops[i].timer -= dt;
+		if(computer_drops[i].timer > 0) {
 			++i;
 			continue;
 		}
-		if(Point::dist(fire_zones[i].center, hero.get_position()) <= BossSceneSetting::zone_radius)
-			hero.take_damage(BossSceneSetting::zone_damage);
-		explosions.push_back({fire_zones[i].center, BossSceneSetting::zone_radius, 0.25});
-		fire_zones.erase(fire_zones.begin() + i);
+		if(Point::dist(computer_drops[i].center, hero.get_position()) <= BossSceneSetting::drop_radius)
+			hero.take_damage(BossSceneSetting::drop_damage);
+		explosions.push_back({computer_drops[i].center, BossSceneSetting::drop_radius, 0.25});
+		computer_drops.erase(computer_drops.begin() + i);
+		smashed = true;
+	}
+	// 同一個 frame 砸下好幾台，音效和震動只要一次
+	if(smashed) {
+		camera.shake(BossSceneSetting::drop_shake);
+		AudioCenter::get_instance()->play_sound("explosion");
 	}
 }
 
@@ -93,7 +103,7 @@ void
 BossScene::on_enemy_killed(const Enemy &enemy) {
 	if(&enemy != boss) return;
 	boss = nullptr;
-	fire_zones.clear();
+	computer_drops.clear();
 	portal.open();
 }
 
@@ -104,14 +114,20 @@ BossScene::update_hud() {
 	if(boss) boss_bar.set_value(boss->get_hp(), boss->get_max_hp());
 }
 
-// 火圈：外圈是範圍，裡面的紅色越來越大，滿了就爆炸
+// 砸電腦：地上的紅圈是範圍，裡面的影子越來越大，電腦從上面越掉越快，掉到地上就砸下去
 void
 BossScene::draw_world_extra() {
-	for(const FireZone &zone : fire_zones) {
-		double rate = 1 - zone.timer / BossSceneSetting::zone_delay;
-		double x = zone.center.x, y = zone.center.y, r = BossSceneSetting::zone_radius;
-		al_draw_filled_circle(x, y, r * rate, al_map_rgba(160, 30, 10, 110));
+	ALLEGRO_BITMAP *computer = ImageCenter::get_instance()->get("./assets/image/boss_computer.png");
+	double w = al_get_bitmap_width(computer), h = al_get_bitmap_height(computer);
+	for(const ComputerDrop &drop : computer_drops) {
+		double rate = 1 - drop.timer / BossSceneSetting::drop_delay; // 0 剛出現，1 砸到地上
+		double x = drop.center.x, y = drop.center.y, r = BossSceneSetting::drop_radius;
+		al_draw_filled_circle(x, y, r * rate, al_map_rgba(120, 20, 10, 110));
 		al_draw_circle(x, y, r, al_map_rgb(255, 80, 40), 3);
+		// 高度照 1 - rate² 變化，一開始掉得慢、後來越來越快，像真的往下掉
+		double height = BossSceneSetting::drop_height * (1 - rate * rate);
+		double angle = (1 - rate) * 2.5; // 邊掉邊轉，落地時剛好轉正
+		al_draw_rotated_bitmap(computer, w / 2, h / 2, x, y - h / 2 - height, angle, 0);
 	}
 	if(!boss) return;
 	Point pos = boss->get_position();
@@ -170,5 +186,5 @@ BossScene::draw_screen_extra() {
 	al_draw_text(font, al_map_rgba_f(alpha, 0.45f * alpha, 0.1f * alpha, alpha), 0, 0, ALLEGRO_ALIGN_CENTRE, "灰燼之心狂暴了！");
 	al_use_transform(&old);
 	al_draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgba_f(alpha, alpha, alpha, alpha), w / 2, 300,
-		ALLEGRO_ALIGN_CENTRE, "小心地上的火圈！");
+		ALLEGRO_ALIGN_CENTRE, "小心天上掉下來的電腦！");
 }

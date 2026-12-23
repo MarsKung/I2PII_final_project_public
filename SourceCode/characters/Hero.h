@@ -21,6 +21,8 @@ public:
 	void take_damage(int damage) override; // 無敵時不會受傷，裝備可以減傷
 	void burn(int damage);                 // 岩漿的傷害，不看無敵時間也不減傷
 	void set_god_mode(bool on) { god_mode = on; } // Demo 用，完全不會受傷
+	void slow_down(double seconds) { slow_timer = seconds; } // 踩到考卷
+	bool is_slowed() const { return slow_timer > 0; }
 public:
 	// 衝刺，資訊列顯示冷卻時間用
 	double get_dash_cooldown() const { return dash_cooldown; } // 0 表示可以衝刺
@@ -79,6 +81,7 @@ private:
 	double invincible_timer; // 大於 0 表示無敵
 	double dash_x, dash_y;   // 衝刺方向，長度是 1
 	double attack_timer;     // 大於 0 時畫攻擊的火光
+	double slow_timer;       // 大於 0 時走得比較慢（踩到考卷）
 	double aim_x, aim_y;     // 上一次射擊的方向
 	bool god_mode;
 

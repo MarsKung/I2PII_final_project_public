@@ -18,6 +18,7 @@ namespace HeroSetting {
 	constexpr double dash_cooldown = 3;
 	constexpr double hurt_invincible = 0.6; // 受傷後短暫無敵，不然被圍住會瞬間死掉
 	constexpr int potion_heal = 40;
+	constexpr double paper_slow_rate = 0.5; // 踩到考卷時速度剩一半
 	constexpr double attack_anim_time = 0.12; // 射擊時火光亮多久
 	constexpr int wolf_quest_goal = 30;
 	constexpr int mimic_quest_goal = 2;
@@ -31,7 +32,7 @@ namespace HeroSetting {
 Hero::Hero() :
 	Character("主角", "hero", Point(0, 0), HeroSetting::radius, HeroSetting::max_hp, HeroSetting::speed),
 	wolf_quest("灰燼狼", HeroSetting::wolf_quest_goal), mimic_quest("寶箱怪", HeroSetting::mimic_quest_goal),
-	attack_cooldown(0), dash_cooldown(0), dash_timer(0), invincible_timer(0), dash_x(0), dash_y(0), attack_timer(0), aim_x(0), aim_y(1), god_mode(false),
+	attack_cooldown(0), dash_cooldown(0), dash_timer(0), invincible_timer(0), dash_x(0), dash_y(0), attack_timer(0), slow_timer(0), aim_x(0), aim_y(1), god_mode(false),
 	energy(HeroSetting::max_energy), energy_regen(HeroSetting::energy_regen),
 	attack_damage(HeroSetting::attack_damage), extra_shots(0), level(1), exp(0), total_exp(0),
 	gold(0), potions(0), total_gold(0), total_kills(0), turret_level{1, 1, 1} {}
@@ -50,6 +51,7 @@ Hero::update(const TileMap &map) {
 	dash_cooldown = std::max(0.0, dash_cooldown - dt);
 	invincible_timer = std::max(0.0, invincible_timer - dt);
 	attack_timer = std::max(0.0, attack_timer - dt);
+	slow_timer = std::max(0.0, slow_timer - dt);
 	add_energy(energy_regen * dt);
 	update_animation();
 
@@ -85,7 +87,8 @@ Hero::walk(const TileMap &map) {
 		invincible_timer = std::max(invincible_timer, HeroSetting::dash_invincible);
 		dash(map);
 	} else {
-		move(dx * speed / DC->FPS, dy * speed / DC->FPS, map);
+		double now_speed = slow_timer > 0 ? speed * HeroSetting::paper_slow_rate : speed;
+		move(dx * now_speed / DC->FPS, dy * now_speed / DC->FPS, map);
 	}
 }
 
@@ -240,5 +243,6 @@ ALLEGRO_COLOR
 Hero::get_tint() const {
 	if(is_dead()) return al_map_rgb(90, 90, 90);            // 倒下變灰
 	if(dash_timer > 0) return al_map_rgba(150, 220, 255, 160); // 衝刺時變淡藍色
+	if(slow_timer > 0) return al_map_rgb(190, 190, 160); // 被考卷絆住時灰灰的
 	return Character::get_tint();
 }

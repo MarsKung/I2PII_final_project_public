@@ -22,18 +22,18 @@ protected:
 	void draw_screen_extra() override;
 	std::string get_portal_message() const override { return "灰燼之心倒下了！走進傳送門"; }
 private:
-	// 地上的火圈，時間到就爆炸
-	struct FireZone {
+	// 從天上掉下來的電腦，時間到就砸到地上
+	struct ComputerDrop {
 		Point center;
 		double timer;
 	};
 	void start_rage(); // 魔王剛進入第二階段時的演出
 	BossHeart *boss; // 魔王本身放在 enemies 裡，這裡只是方便找到它。死掉之後是 nullptr
-	bool cleaned_up; // 魔王死後有沒有把剩下的狼和火球清掉
+	bool cleaned_up; // 魔王死後有沒有把剩下的狼和考卷清掉
 	bool raged;        // 變身演出播過了沒
 	double rage_timer; // 變身演出還剩幾秒
 	double rage_time;  // 遊戲時間，給第二階段的火焰光環閃爍用
-	std::vector<FireZone> fire_zones;
+	std::vector<ComputerDrop> computer_drops;
 	Bar boss_bar;
 };
 

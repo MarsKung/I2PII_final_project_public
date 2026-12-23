@@ -37,6 +37,7 @@ private:
 	// 生怪
 	void spawn_group();
 	void spawn_mimics();
+	void spawn_paper(); // 在畫面外隨便找一格空地放一張考卷
 	std::vector<Point> get_spawn_cells() const; // 現在可以生怪的格子
 	// 碰撞和互動
 	void place_turret();

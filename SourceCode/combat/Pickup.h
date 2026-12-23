@@ -5,7 +5,8 @@
 #include "../Object.h"
 #include "../characters/Hero.h"
 
-enum class PickupType { EXP, GOLD, POTION, CRYSTAL };
+// PAPER 是期末週特別版的考卷，踩到會減速，不是好東西
+enum class PickupType { EXP, GOLD, POTION, CRYSTAL, PAPER };
 
 // 掉在地上的東西，主角碰到就撿起來
 class Pickup : public Object
@@ -15,6 +16,7 @@ public:
 	void draw() override;
 	void apply(Hero &hero) const; // 撿到之後的效果
 	std::string get_message() const; // 撿到時要跳的字，空的表示不用跳
+	bool is_paper() const { return type == PickupType::PAPER; }
 private:
 	PickupType type;
 	int value; // 經驗值、金幣數量或回復的能量，藥水用不到

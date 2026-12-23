@@ -6,3 +6,4 @@ enemy slime 60 2
 enemy hunter 40 2
 time 180
 mimic 2
+paper 10

@@ -3,7 +3,7 @@
 #include "../Utils.h"
 
 // 每一行的開頭是項目名稱，後面是內容
-StageConfig::StageConfig(const std::string &path) : time(0), mimic_count(0) {
+StageConfig::StageConfig(const std::string &path) : time(0), mimic_count(0), paper_count(0) {
 	std::ifstream fin(path);
 	GAME_ASSERT(fin.is_open(), "cannot open stage config: %s.", path.c_str());
 
@@ -21,6 +21,8 @@ StageConfig::StageConfig(const std::string &path) : time(0), mimic_count(0) {
 			fin >> time;
 		} else if(key == "mimic") {
 			fin >> mimic_count;
+		} else if(key == "paper") {
+			fin >> paper_count;
 		} else if(key == "enemy") {
 			EnemyGroup group;
 			fin >> group.name >> group.weight >> group.count;

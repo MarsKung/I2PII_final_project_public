@@ -6,3 +6,4 @@ enemy wolf 80 3
 enemy hunter 20 1
 time 180
 mimic 2
+paper 10

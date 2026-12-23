@@ -26,6 +26,7 @@ namespace BattleSetting {
 	constexpr double skip_to_time = 10; // Demo 用：按 F5 剩下幾秒
 	constexpr double float_text_time = 0.9; // 飄起來的字顯示幾秒
 	constexpr double shake_time = 0.2;       // 主角受傷時畫面晃幾秒
+	constexpr int paper_slow_time = 2;       // 踩到考卷減速幾秒
 }
 
 BattleScene::BattleScene(const std::string &config_path, Hero &hero) :
@@ -39,6 +40,7 @@ BattleScene::BattleScene(const std::string &config_path, Hero &hero) :
 	minimap(map, hero, enemies, chests, portal, camera) {
 	for(const Point &pos : map.find_all('C')) chests.push_back(std::make_unique<Chest>(pos));
 	spawn_mimics();
+	for(int i = 0; i < config.paper_count; ++i) spawn_paper();
 	update_hud();
 }
 
@@ -145,6 +147,13 @@ BattleScene::spawn_group() {
 
 // 寶箱怪一開始就躲在地圖上
 void
+BattleScene::spawn_paper() {
+	std::vector<Point> cells = get_spawn_cells();
+	if(cells.empty()) return;
+	pickups.push_back(std::make_unique<Pickup>(PickupType::PAPER, cells[rand() % cells.size()], BattleSetting::paper_slow_time));
+}
+
+void
 BattleScene::spawn_mimics() {
 	std::vector<Point> cells = get_spawn_cells();
 	for(int i = 0; i < config.mimic_count && !cells.empty(); ++i)
@@ -243,8 +252,11 @@ BattleScene::check_pickup() {
 			AudioCenter::get_instance()->play_sound("pickup");
 			// 藥水和水晶比較少見，撿到時跳字提醒；經驗和金幣太常撿到，就不跳
 			std::string message = pickups[i]->get_message();
-			if(!message.empty()) add_float_text(hero.get_position(), message, al_map_rgb(140, 220, 255), false);
+			bool paper = pickups[i]->is_paper();
+			ALLEGRO_COLOR color = paper ? al_map_rgb(255, 120, 120) : al_map_rgb(140, 220, 255);
+			if(!message.empty()) add_float_text(hero.get_position(), message, color, false);
 			pickups.erase(pickups.begin() + i);
+			if(paper) spawn_paper(); // 踩掉一張，別的地方再出現一張，考卷永遠寫不完
 		} else {
 			++i;
 		}
