@@ -1,6 +1,7 @@
 #include "TileMap.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <allegro5/allegro_primitives.h>
 #include "../Utils.h"
@@ -8,6 +9,22 @@
 #include "../shapes/Circle.h"
 #include "../shapes/Rectangle.h"
 #include "../systems/Shadow.h"
+
+namespace MapSnowSetting {
+	constexpr int patch_rate = 8; // 大約每 8 格空地有一格有一小堆雪
+}
+
+// 每一格固定的「亂數」（0～999）：同一格每次算出來都一樣，積雪的位置才不會每個 frame 亂跳
+static int cell_random(int col, int row) {
+	return std::abs(col * 7919 + row * 104729 + col * row * 31) % 1000;
+}
+
+// 障礙物頂上的積雪：中間一塊扁扁的，旁邊兩個小圓，看起來鼓鼓的
+static void draw_snow_cap(double x, double y, ALLEGRO_COLOR snow) {
+	al_draw_filled_ellipse(x + 20, y + 4, 12, 4, snow);
+	al_draw_filled_circle(x + 13, y + 5, 3.5, snow);
+	al_draw_filled_circle(x + 27, y + 5, 3, snow);
+}
 
 TileMap::TileMap(const StageConfig &config) :
 	ground_image(config.ground_image), wall_image(config.wall_image) {
@@ -103,6 +120,12 @@ TileMap::draw(double view_left, double view_right) const {
 		for(int col = 0; col < get_cols(); ++col) {
 			int x = col * TILE_SIZE, y = row * TILE_SIZE;
 			if(grid[row][col] == 'L') draw_image(lava, x, y);
+			// 聖誕節版本：有些空地上有一小堆雪，位置和大小每一格固定
+			int r = cell_random(col, row);
+			if(grid[row][col] != '#' && grid[row][col] != 'L' && r % MapSnowSetting::patch_rate == 0) {
+				float a = 0.45f; // 半透明，預設的混色方式要先把 RGB 乘上透明度
+				al_draw_filled_ellipse(x + 10 + r % 20, y + 12 + r % 16, 8 + r % 6, 3 + r % 3, al_map_rgba_f(0.95f * a, 0.97f * a, a, a));
+			}
 			// 障礙物的影子往右下偏一點，像光從左上照過來
 			if(grid[row][col] == '#') draw_shadow(x + TILE_SIZE / 2 + 5, y + TILE_SIZE - 3, TILE_SIZE + 6, 0.45f);
 		}
@@ -110,7 +133,10 @@ TileMap::draw(double view_left, double view_right) const {
 	// 影子全部畫完才畫障礙物，旁邊格子的影子才不會蓋到障礙物上
 	for(int row = 0; row < get_rows(); ++row) {
 		for(int col = 0; col < get_cols(); ++col) {
-			if(grid[row][col] == '#') draw_image(wall, col * TILE_SIZE, row * TILE_SIZE);
+			if(grid[row][col] != '#') continue;
+			draw_image(wall, col * TILE_SIZE, row * TILE_SIZE);
+			// 聖誕節版本：上面那格不是障礙物才積雪，連在一起的房子只有最上面一排有雪
+			if(row == 0 || grid[row - 1][col] != '#') draw_snow_cap(col * TILE_SIZE, row * TILE_SIZE, al_map_rgb(240, 245, 255));
 		}
 	}
 	// 地圖外面：每一格都畫牆，暗一點，看起來是房間外面
@@ -120,5 +146,6 @@ TileMap::draw(double view_left, double view_right) const {
 		if(col >= 0 && col < get_cols()) continue;
 		for(int row = 0; row < get_rows(); ++row)
 			draw_tinted_image(wall, al_map_rgb(130, 130, 130), col * TILE_SIZE, row * TILE_SIZE);
+		draw_snow_cap(col * TILE_SIZE, 0, al_map_rgb(150, 155, 165)); // 最上面一排積雪，也暗一點
 	}
 }

@@ -8,6 +8,7 @@
 #include "../characters/Hero.h"
 #include "../objects/Portal.h"
 #include "../systems/Camera.h"
+#include "../ui/ChristmasWreaths.h"
 #include "../ui/Hud.h"
 
 // 所有場景的抽象類別。地圖、鏡頭、主角和傳送門是每個場景都有的
@@ -23,6 +24,7 @@ public:
 	virtual std::vector<std::string> get_result() const { return {}; } // 結算畫面的文字，空的表示不用結算
 	bool is_finished() const { return finished; } // 進入傳送門了
 	virtual bool skip_time() { return false; } // Demo 用：剩餘時間直接變短，沒有時間限制的場景回傳 false
+	const Camera &get_camera() const { return camera; } // 下雪要扣掉鏡頭的位置，雪才會固定在地圖上
 protected:
 	void update_camera();
 	void fit_camera(); // 鏡頭照現在的畫面大小對準主角。暫停時不會 update，所以畫之前也要呼叫
@@ -32,6 +34,7 @@ protected:
 	StageConfig config;
 	TileMap map;
 	Camera camera;
+	ChristmasWreaths wreaths; // 聖誕節版本：場地邊緣的聖誕花圈
 	Hero &hero;
 	Portal portal;
 	Hud hud;

@@ -9,6 +9,7 @@
 #include "characters/Hero.h"
 #include "scenes/Scene.h"
 #include "ui/Button.h"
+#include "ui/Snowfall.h"
 
 // 整個遊戲的主體：建立視窗、跑主迴圈、切換狀態和場景
 class Game
@@ -59,6 +60,7 @@ private:
 	std::vector<std::string> get_ending_lines() const;
 	void draw_cheats();
 	void draw_background(const char *path); // 主選單、劇情的背景圖，放大到蓋滿整個畫面
+	void draw_snow(double snow_bottom); // 聖誕節版本：下雪
 	// 視窗可以縮放：遊戲的高度固定是 640，寬度照視窗的比例變（最少 960），再等比例放大到視窗
 	void update_view_size(); // 一開始和視窗大小改變時呼叫，算出 DataCenter 的 window_width
 	void get_viewport(double &scale, double &left, double &top) const;
@@ -74,6 +76,7 @@ private:
 	std::unique_ptr<Hero> saved_hero; // 進入這一關時的主角，重來的時候用
 	std::unique_ptr<Scene> scene;     // 裡面會用到 hero，所以要寫在 hero 後面（會先被刪掉）
 	std::map<State, std::vector<Button>> buttons; // 每個狀態各自有哪些按鈕
+	Snowfall snow;          // 聖誕節版本：下雪
 
 	// 換場景時先淡出，全黑之後再做 fade_action
 	enum class FadeAction { NONE, NEW_GAME, NEXT_STAGE, RESTART_STAGE };

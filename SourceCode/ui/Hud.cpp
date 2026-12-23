@@ -1,4 +1,5 @@
 #include "Hud.h"
+#include <cmath>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_primitives.h>
 #include "../data/DataCenter.h"
@@ -32,6 +33,11 @@ Hud::draw() {
 	double top = DC->window_height - HEIGHT, right = DC->window_width - 16;
 
 	al_draw_filled_rectangle(0, top, DC->window_width, DC->window_height, al_map_rgb(22, 24, 22));
+	// 聖誕節版本：資訊列的上緣積了一層雪，用兩個 sin 加起來做出高高低低的樣子
+	for(double x = 0; x < DC->window_width; x += 4) {
+		double h = 4 + 2 * std::sin(x * 0.05) + 1.5 * std::sin(x * 0.17 + 1);
+		al_draw_filled_rectangle(x, top - h, x + 4, top + 3, al_map_rgb(235, 240, 250));
+	}
 	hp_bar.set_value(hero.get_hp(), hero.get_max_hp());
 	energy_bar.set_value(hero.get_energy(), hero.get_max_energy());
 	exp_bar.set_value(hero.get_exp(), hero.get_exp_needed());

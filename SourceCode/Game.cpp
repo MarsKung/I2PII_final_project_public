@@ -275,6 +275,7 @@ bool
 Game::update() {
 	DataCenter *DC = DataCenter::get_instance();
 	double fade_step = 1.0 / DC->FPS / GameSetting::fade_time;
+	snow.update(); // 聖誕節版本：一直在下雪
 
 	if(fade_action != FadeAction::NONE) {
 		// 淡出中，其他東西都先停住
@@ -420,6 +421,7 @@ Game::draw_frame() {
 		case State::STORY: draw_story(); break;
 		case State::PLAYING:
 			scene->draw();
+			draw_snow(DC->window_height - Hud::HEIGHT); // 選單要蓋在雪上面，所以夾在中間畫
 			scene->draw_menu();
 			break;
 		case State::PAUSE: draw_popup("PAUSE", {}); break;
@@ -427,6 +429,7 @@ Game::draw_frame() {
 		case State::LOSE: draw_popup("GAME OVER", scene->get_result()); break;
 		case State::WIN: draw_popup("灰燼之心被打倒了！", get_ending_lines()); break;
 	}
+	if(state != State::PLAYING) draw_snow(DC->window_height);
 	for(Button &button : buttons[state]) button.draw();
 	draw_cheats();
 	if(fade > 0)
@@ -460,6 +463,18 @@ Game::update_view_size() {
 	DC->window_width = width;
 	buttons.clear();
 	create_buttons();
+}
+
+// 聖誕節版本：下雪，只下到 snow_bottom（遊戲中不蓋到資訊列）。
+// 畫面上有遊戲場景的時候（遊戲中、暫停、結算），扣掉鏡頭的位置，雪才會固定在地圖上
+void
+Game::draw_snow(double snow_bottom) {
+	bool on_scene = state == State::PLAYING || state == State::PAUSE || state == State::CLEAR
+		|| state == State::LOSE || state == State::WIN || (state == State::SETTINGS && settings_back == State::PAUSE);
+	if(scene && on_scene) snow.set_offset(scene->get_camera().get_x(), scene->get_camera().get_y());
+	else snow.set_offset(0, 0);
+	snow.set_bottom(snow_bottom);
+	snow.draw();
 }
 
 // 背景圖是 16:9 的，等比例放大到蓋滿整個畫面，超出畫面的部分本來就看不到
