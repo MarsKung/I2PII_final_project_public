@@ -18,7 +18,7 @@ public:
 	int get_progress() const { return progress; }
 	int get_goal() const { return goal; }
 private:
-	std::string enemy_name; // 和敵人的名字一樣，例如「灰燼狼」
+	std::string enemy_name; // 和敵人的名字一樣，例如「作弊怪」
 	int goal, progress;
 	bool started, rewarded;
 };

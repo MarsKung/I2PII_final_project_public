@@ -31,7 +31,7 @@ namespace HeroSetting {
 // 位置等進到場景時才由 enter 決定
 Hero::Hero() :
 	Character("主角", "hero", Point(0, 0), HeroSetting::radius, HeroSetting::max_hp, HeroSetting::speed),
-	wolf_quest("灰燼狼", HeroSetting::wolf_quest_goal), mimic_quest("寶箱怪", HeroSetting::mimic_quest_goal),
+	wolf_quest("作弊怪", HeroSetting::wolf_quest_goal), mimic_quest("寶箱怪", HeroSetting::mimic_quest_goal),
 	attack_cooldown(0), dash_cooldown(0), dash_timer(0), invincible_timer(0), dash_x(0), dash_y(0), attack_timer(0), slow_timer(0), aim_x(0), aim_y(1), god_mode(false),
 	energy(HeroSetting::max_energy), energy_regen(HeroSetting::energy_regen),
 	attack_damage(HeroSetting::attack_damage), extra_shots(0), level(1), exp(0), total_exp(0),

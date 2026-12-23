@@ -3,7 +3,7 @@
 
 #include "Enemy.h"
 
-// 灰燼狼：跑得快，一路追著主角
+// 作弊怪（原本是灰燼狼，類別名稱和圖片還是 wolf）：跑得快，一路追著主角
 class Wolf : public Enemy
 {
 public:
