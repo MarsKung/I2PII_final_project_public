@@ -109,7 +109,7 @@ Projectile::draw() {
 		case ProjectileType::BOSS_KEYBOARD: {
 			// 鍵盤一邊飛一邊轉
 			ALLEGRO_BITMAP *keyboard = ImageCenter::get_instance()->get("./assets/image/boss_keyboard.png");
-			al_draw_rotated_bitmap(keyboard, al_get_bitmap_width(keyboard) / 2.0, al_get_bitmap_height(keyboard) / 2.0, x, y, spin, 0);
+			draw_rotated_image(keyboard, al_map_rgb(255, 255, 255), x, y, 1, 1, spin);
 			break;
 		}
 		case ProjectileType::ENEMY_ARROW:

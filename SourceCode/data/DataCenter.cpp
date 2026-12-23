@@ -1,7 +1,7 @@
 #include "DataCenter.h"
 #include <cstring>
 
-DataCenter::DataCenter() : FPS(60), window_width(960), window_height(640), mouse(0, 0) {
+DataCenter::DataCenter() : FPS(60), window_width(min_window_width), window_height(640), mouse(0, 0) {
 	clear_input();
 }
 

@@ -20,7 +20,7 @@ Chest::open(Hero &hero) {
 void
 Chest::draw_chest(double x, double y, bool opened) {
 	ALLEGRO_BITMAP *image = ImageCenter::get_instance()->get(opened ? "./assets/image/chest_open.png" : "./assets/image/chest_closed.png");
-	double w = al_get_bitmap_width(image), h = al_get_bitmap_height(image);
+	double w = image_width(image), h = image_height(image);
 	draw_shadow(x, y + 12, w + 4);
-	al_draw_bitmap(image, x - w / 2, y + 14 - h, 0);
+	draw_image(image, x - w / 2, y + 14 - h);
 }

@@ -16,6 +16,7 @@ public:
 	bool is_closed() const { return closed; }
 private:
 	Rectangle get_row(int i) const; // 第 i 個商品的位置，最後一個是離開
+	double get_left() const;        // 面板的左邊
 private:
 	Hero &hero;
 	Shop shop;

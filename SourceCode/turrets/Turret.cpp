@@ -111,9 +111,9 @@ Turret::draw() {
 	ALLEGRO_FONT *font = FontCenter::get_instance()->noto_sans[FontSize::SMALL];
 	double x = shape->center_x(), y = shape->center_y();
 	ALLEGRO_BITMAP *image = ImageCenter::get_instance()->get(get_image_path(type));
-	double w = al_get_bitmap_width(image), h = al_get_bitmap_height(image);
+	double w = image_width(image), h = image_height(image);
 	draw_shadow(x, y + 14, w * 0.9);
-	al_draw_bitmap(image, x - w / 2, y + 16 - h, 0); // 底部對齊放下去的位置
+	draw_image(image, x - w / 2, y + 16 - h); // 底部對齊放下去的位置
 	if(level >= 2) draw_text(font, al_map_rgb(255, 230, 120), x, y + 22, ALLEGRO_ALIGN_CENTRE, "Lv2");
 
 	// 剩餘時間

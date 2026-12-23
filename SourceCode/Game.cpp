@@ -65,11 +65,11 @@ Game::Game() :
 	al_register_event_source(event_queue, al_get_mouse_event_source());
 	al_register_event_source(event_queue, al_get_timer_event_source(timer));
 
+	update_view_size(); // 算出畫面寬度，順便建立按鈕
 	double left, top;
 	get_viewport(scale, left, top);
 	FontCenter::get_instance()->init(scale);
 	AudioCenter::get_instance()->init();
-	create_buttons();
 	al_start_timer(timer);
 }
 
@@ -234,6 +234,7 @@ Game::handle_event(const ALLEGRO_EVENT &event) {
 		case ALLEGRO_EVENT_DISPLAY_RESIZE:
 		{
 			al_acknowledge_resize(display); // 告訴 Allegro 視窗大小變了，不然畫面不會跟著變
+			update_view_size();
 			double scale, left, top;
 			get_viewport(scale, left, top);
 			FontCenter::get_instance()->set_scale(scale); // 字型照新的大小重新載入
@@ -251,7 +252,7 @@ Game::handle_event(const ALLEGRO_EVENT &event) {
 			DC->key_state[event.keyboard.keycode] = false;
 			break;
 		case ALLEGRO_EVENT_MOUSE_AXES: {
-			// 視窗放大後，滑鼠的位置要換回 960 × 640 裡的座標，按鈕和瞄準才會對
+			// 視窗放大後，滑鼠的位置要換回遊戲畫面（window_width × 640）裡的座標，按鈕和瞄準才會對
 			double scale, left, top;
 			get_viewport(scale, left, top);
 			DC->mouse = Point((event.mouse.x - left) / scale, (event.mouse.y - top) / scale);
@@ -384,16 +385,23 @@ Game::show_message(const std::string &text) {
 
 void
 Game::draw() {
+	al_set_target_backbuffer(display);
+	draw_frame();
+	al_flip_display();
+}
+
+// 把這一個 frame 畫到現在的目標上（平常是視窗的 backbuffer），大小照視窗算
+void
+Game::draw_frame() {
 	DataCenter *DC = DataCenter::get_instance();
 	double scale, left, top;
 	get_viewport(scale, left, top);
 	int display_w = al_get_display_width(display), display_h = al_get_display_height(display);
 
-	// 比例和視窗不合的地方塗黑
-	al_set_target_backbuffer(display);
+	// 比例和視窗不合的地方塗黑（視窗比 3:2 還窄的時候上下會有）
 	al_set_clipping_rectangle(0, 0, display_w, display_h);
 	al_clear_to_color(al_map_rgb(0, 0, 0));
-	// 之後只畫在中間的遊戲區域；所有東西照舊用 960 × 640 的座標畫，transform 會把它放大到視窗的大小。
+	// 之後只畫在遊戲區域；所有東西用 window_width × 640 的座標畫，transform 會把它放大到視窗的大小。
 	// 直接用螢幕的解析度畫，不是畫好小張再拉大，所以圖和字都是清楚的
 	al_set_clipping_rectangle(std::lround(left), std::lround(top),
 		std::lround(DC->window_width * scale), std::lround(DC->window_height * scale));
@@ -423,7 +431,6 @@ Game::draw() {
 	draw_cheats();
 	if(fade > 0)
 		al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, static_cast<int>(255 * fade)));
-	al_flip_display();
 }
 
 // 一開始的視窗開多大：照螢幕縮放（200% 就開兩倍大），但不能超出螢幕
@@ -438,6 +445,33 @@ Game::get_start_scale() const {
 		scale = std::min(scale, fit);
 	}
 	return std::max(1.0, scale);
+}
+
+// 遊戲的高度固定是 640，寬度照視窗的比例算：16:9 的螢幕是 1138，16:10 是 1024，這樣左右就不會有黑邊。
+// 比 3:2 還窄的視窗寬度維持 960，改成上下留黑邊。
+// 按鈕的位置是建立時算好的，寬度變了就重新建立一次
+void
+Game::update_view_size() {
+	DataCenter *DC = DataCenter::get_instance();
+	double w = al_get_display_width(display), h = al_get_display_height(display);
+	int width = DataCenter::min_window_width;
+	if(h > 0) width = std::max(width, static_cast<int>(std::ceil(w / h * DC->window_height)));
+	if(width == DC->window_width && !buttons.empty()) return;
+	DC->window_width = width;
+	buttons.clear();
+	create_buttons();
+}
+
+// 背景圖是 16:9 的，等比例放大到蓋滿整個畫面，超出畫面的部分本來就看不到
+void
+Game::draw_background(const char *path) {
+	DataCenter *DC = DataCenter::get_instance();
+	ALLEGRO_BITMAP *image = ImageCenter::get_instance()->get(path);
+	double w = image_width(image), h = image_height(image);
+	double scale = std::max(DC->window_width / w, DC->window_height / h);
+	double draw_w = w * scale, draw_h = h * scale;
+	al_draw_scaled_bitmap(image, 0, 0, al_get_bitmap_width(image), al_get_bitmap_height(image),
+		(DC->window_width - draw_w) / 2, (DC->window_height - draw_h) / 2, draw_w, draw_h, 0);
 }
 
 // 算出遊戲畫面要放大幾倍、放在視窗的哪裡
@@ -456,7 +490,7 @@ Game::draw_menu() {
 	DataCenter *DC = DataCenter::get_instance();
 	FontCenter *FC = FontCenter::get_instance();
 	double x = DC->window_width / 2.0;
-	al_draw_bitmap(ImageCenter::get_instance()->get("./assets/image/title_bg.png"), 0, 0, 0);
+	draw_background("./assets/image/title_bg.png");
 	// 先畫一層黑色的字當影子，標題比較清楚
 	draw_text(FC->noto_sans[FontSize::TITLE], al_map_rgb(20, 10, 10), x + 4, 134, ALLEGRO_ALIGN_CENTRE, "餘燼守望者");
 	draw_text(FC->noto_sans[FontSize::TITLE], al_map_rgb(255, 150, 60), x, 130, ALLEGRO_ALIGN_CENTRE, "餘燼守望者");
@@ -555,7 +589,7 @@ Game::draw_story() {
 	int page = std::min(story_page, STORY_PAGES - 1); // 最後一頁看完後到換場景之前，繼續畫最後一頁
 	double x = DC->window_width / 2.0;
 
-	al_draw_bitmap(ImageCenter::get_instance()->get(images[page]), 0, 0, 0);
+	draw_background(images[page]);
 	al_draw_filled_rectangle(0, 460, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 150));
 	draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(245, 235, 220), x, 488, ALLEGRO_ALIGN_CENTRE, lines[page][0]);
 	draw_text(FC->noto_sans[FontSize::MEDIUM], al_map_rgb(245, 235, 220), x, 528, ALLEGRO_ALIGN_CENTRE, lines[page][1]);
@@ -574,7 +608,7 @@ Game::draw_settings() {
 	int sound = static_cast<int>(AC->get_sound_volume() * 100 + 0.5);
 	// 從暫停進來就用遊戲畫面當背景，從主選單進來就用主選單的背景，上面再蓋一層黑色
 	if(settings_back == State::PAUSE) scene->draw();
-	else al_draw_bitmap(ImageCenter::get_instance()->get("./assets/image/title_bg.png"), 0, 0, 0);
+	else draw_background("./assets/image/title_bg.png");
 	al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 170));
 	draw_text(FC->noto_sans[FontSize::LARGE], white, x, 100, ALLEGRO_ALIGN_CENTRE, "Settings");
 	draw_textf(FC->noto_sans[FontSize::MEDIUM], white, x, 215, ALLEGRO_ALIGN_CENTRE, "音樂音量：%d%%", music);

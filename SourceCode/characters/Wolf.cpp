@@ -5,7 +5,10 @@ namespace WolfSetting {
 	constexpr EnemyStats stats = {30, 13, 130, 10, 2, 1};
 }
 
-Wolf::Wolf(const Point &pos) : Enemy("作弊怪", "wolf", pos, WolfSetting::stats) {}
+Wolf::Wolf(const Point &pos) : Wolf(pos, "作弊怪", "wolf") {}
+
+Wolf::Wolf(const Point &pos, const std::string &name, const std::string &sprite) :
+	Enemy(name, sprite, pos, WolfSetting::stats) {}
 
 void
 Wolf::update(const Hero &hero, const TileMap &map, std::vector<std::unique_ptr<Projectile>> &projectiles) {

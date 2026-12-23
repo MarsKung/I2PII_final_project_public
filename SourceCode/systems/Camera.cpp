@@ -16,6 +16,9 @@ Camera::follow(const Point &target, double map_width, double map_height) {
 	// 限制在地圖範圍內，走到邊緣時鏡頭就會停住
 	x = std::max(0.0, std::min(target.x - view_width / 2, map_width - view_width));
 	y = std::max(0.0, std::min(target.y - view_height / 2, map_height - view_height));
+	// 地圖比畫面小的時候（例如寬螢幕上的村莊），把地圖放在畫面正中間，x 會是負的
+	if(map_width < view_width) x = (map_width - view_width) / 2;
+	if(map_height < view_height) y = (map_height - view_height) / 2;
 }
 
 Point

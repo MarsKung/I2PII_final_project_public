@@ -13,9 +13,9 @@ void
 NPC::draw() {
 	ALLEGRO_FONT *font = FontCenter::get_instance()->noto_sans[FontSize::SMALL];
 	ALLEGRO_BITMAP *bitmap = ImageCenter::get_instance()->get("./assets/image/npc_" + image + ".png");
-	double w = al_get_bitmap_width(bitmap), h = al_get_bitmap_height(bitmap);
+	double w = image_width(bitmap), h = image_height(bitmap);
 	draw_shadow(get_x(), get_y() + 14, 34);
-	al_draw_bitmap(bitmap, get_x() - w / 2, get_y() + 16 - h, 0);
+	draw_image(bitmap, get_x() - w / 2, get_y() + 16 - h);
 	draw_text(font, al_map_rgb(255, 255, 255), get_x(), get_y() + 14 - h - 20, ALLEGRO_ALIGN_CENTRE, name.c_str());
 }
 

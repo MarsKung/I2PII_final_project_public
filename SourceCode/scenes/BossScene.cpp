@@ -123,13 +123,13 @@ BossScene::update_stage() {
 	if(!boss) return;
 	if(!raged && boss->is_angry()) start_rage();
 
-	// 狼從魔王旁邊出來，用 move 才不會跑到牆裡面
+	// 作弊學生從魔王旁邊出來，用 move 才不會跑到牆裡面
 	int summons = boss->take_summons();
 	for(int i = 0; i < summons; ++i) {
 		double angle = 2 * ALLEGRO_PI * i / summons;
-		auto wolf = Enemy::create("wolf", boss->get_position());
-		wolf->move(std::cos(angle) * BossSceneSetting::summon_distance, std::sin(angle) * BossSceneSetting::summon_distance, map);
-		enemies.push_back(std::move(wolf));
+		auto student = Enemy::create("student", boss->get_position());
+		student->move(std::cos(angle) * BossSceneSetting::summon_distance, std::sin(angle) * BossSceneSetting::summon_distance, map);
+		enemies.push_back(std::move(student));
 	}
 
 	for(const Point &p : boss->take_computer_drops()) computer_drops.push_back({p, BossSceneSetting::drop_delay});
@@ -172,7 +172,7 @@ BossScene::update_hud() {
 void
 BossScene::draw_world_extra() {
 	ALLEGRO_BITMAP *computer = ImageCenter::get_instance()->get("./assets/image/boss_computer.png");
-	double w = al_get_bitmap_width(computer), h = al_get_bitmap_height(computer);
+	double h = image_height(computer);
 	for(const ComputerDrop &drop : computer_drops) {
 		double rate = 1 - drop.timer / BossSceneSetting::drop_delay; // 0 剛出現，1 砸到地上
 		double x = drop.center.x, y = drop.center.y, r = BossSceneSetting::drop_radius;
@@ -181,7 +181,7 @@ BossScene::draw_world_extra() {
 		// 高度照 1 - rate² 變化，一開始掉得慢、後來越來越快，像真的往下掉
 		double height = BossSceneSetting::drop_height * (1 - rate * rate);
 		double angle = (1 - rate) * 2.5; // 邊掉邊轉，落地時剛好轉正
-		al_draw_rotated_bitmap(computer, w / 2, h / 2, x, y - h / 2 - height, angle, 0);
+		draw_rotated_image(computer, al_map_rgb(255, 255, 255), x, y - h / 2 - height, 1, 1, angle);
 	}
 	if(!boss) return;
 	Point pos = boss->get_position();
@@ -220,6 +220,7 @@ BossScene::draw_world_extra() {
 
 void
 BossScene::draw_screen_extra() {
+	boss_bar.set_x((DataCenter::get_instance()->window_width - boss_bar.get_width()) / 2); // 放在畫面正中間
 	if(rage_timer <= 0) {
 		if(boss) boss_bar.draw();
 		return;

@@ -1,6 +1,36 @@
 #include "ImageCenter.h"
+#include <allegro5/allegro.h>
 #include <allegro5/bitmap_io.h>
 #include "../Utils.h"
+
+double
+image_width(ALLEGRO_BITMAP *bitmap) {
+	return al_get_bitmap_width(bitmap) / ImageSetting::scale;
+}
+
+double
+image_height(ALLEGRO_BITMAP *bitmap) {
+	return al_get_bitmap_height(bitmap) / ImageSetting::scale;
+}
+
+void
+draw_image(ALLEGRO_BITMAP *bitmap, double x, double y, int flags) {
+	draw_tinted_image(bitmap, al_map_rgb(255, 255, 255), x, y, flags);
+}
+
+void
+draw_tinted_image(ALLEGRO_BITMAP *bitmap, ALLEGRO_COLOR tint, double x, double y, int flags) {
+	al_draw_tinted_scaled_bitmap(bitmap, tint, 0, 0, al_get_bitmap_width(bitmap), al_get_bitmap_height(bitmap),
+		x, y, image_width(bitmap), image_height(bitmap), flags);
+}
+
+void
+draw_rotated_image(ALLEGRO_BITMAP *bitmap, ALLEGRO_COLOR tint, double x, double y,
+	double scale_x, double scale_y, double angle, int flags) {
+	// 中心點用圖片實際的像素算，縮放倍率再除以 ImageSetting::scale
+	al_draw_tinted_scaled_rotated_bitmap(bitmap, tint, al_get_bitmap_width(bitmap) / 2.0, al_get_bitmap_height(bitmap) / 2.0,
+		x, y, scale_x / ImageSetting::scale, scale_y / ImageSetting::scale, angle, flags);
+}
 
 ImageCenter::~ImageCenter() {
 	for(auto &[path, bitmap] : bitmaps) {

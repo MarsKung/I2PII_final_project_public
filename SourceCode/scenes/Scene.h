@@ -25,6 +25,7 @@ public:
 	virtual bool skip_time() { return false; } // Demo 用：剩餘時間直接變短，沒有時間限制的場景回傳 false
 protected:
 	void update_camera();
+	void fit_camera(); // 鏡頭照現在的畫面大小對準主角。暫停時不會 update，所以畫之前也要呼叫
 	// 2.5D：腳比較上面（y 比較小）的先畫，下面的東西才會擋住上面的東西
 	static void draw_sorted(std::vector<Object*> objects);
 protected:

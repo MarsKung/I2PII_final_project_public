@@ -24,7 +24,14 @@ Scene::draw_sorted(std::vector<Object*> objects) {
 }
 
 void
-Scene::update_camera() {
+Scene::fit_camera() {
+	DataCenter *DC = DataCenter::get_instance();
+	camera.set_view_size(DC->window_width, DC->window_height - Hud::HEIGHT);
 	camera.follow(hero.get_position(), map.get_width(), map.get_height());
+}
+
+void
+Scene::update_camera() {
+	fit_camera();
 	camera.update_shake();
 }

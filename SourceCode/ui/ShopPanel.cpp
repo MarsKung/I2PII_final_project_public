@@ -6,14 +6,20 @@
 #include "../data/FontCenter.h"
 
 namespace ShopPanelSetting {
-	constexpr double left = 150, width = 660;
+	constexpr double width = 660;
 	constexpr double top = 96, row_height = 46, gap = 8;
+}
+
+// 面板放在畫面正中間（畫面寬 960 時是 150）
+double
+ShopPanel::get_left() const {
+	return (DataCenter::get_instance()->window_width - ShopPanelSetting::width) / 2;
 }
 
 Rectangle
 ShopPanel::get_row(int i) const {
 	double y = ShopPanelSetting::top + i * (ShopPanelSetting::row_height + ShopPanelSetting::gap);
-	return Rectangle(ShopPanelSetting::left, y, ShopPanelSetting::left + ShopPanelSetting::width, y + ShopPanelSetting::row_height);
+	return Rectangle(get_left(), y, get_left() + ShopPanelSetting::width, y + ShopPanelSetting::row_height);
 }
 
 void
@@ -38,9 +44,9 @@ ShopPanel::draw() {
 	int count = items.size();
 
 	al_draw_filled_rectangle(0, 0, DC->window_width, DC->window_height, al_map_rgba(0, 0, 0, 190));
-	draw_text(font, white, ShopPanelSetting::left, 48, 0, "商店");
+	draw_text(font, white, get_left(), 48, 0, "商店");
 	draw_textf(
-		font, al_map_rgb(250, 210, 80), ShopPanelSetting::left + ShopPanelSetting::width, 48, ALLEGRO_ALIGN_RIGHT,
+		font, al_map_rgb(250, 210, 80), get_left() + ShopPanelSetting::width, 48, ALLEGRO_ALIGN_RIGHT,
 		"金幣 %d　藥水 %d", hero.get_gold(), hero.get_potions());
 
 	for(int i = 0; i <= count; ++i) {

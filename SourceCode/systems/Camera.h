@@ -10,6 +10,11 @@ class Camera
 public:
 	Camera(double view_width, double view_height);
 	void follow(const Point &target, double map_width, double map_height); // 讓 target 在畫面中間
+	// 畫面寬度會跟著視窗變，所以每個 frame 都要更新
+	void set_view_size(double width, double height) {
+		view_width = width;
+		view_height = height;
+	}
 	Point to_world(const Point &screen) const; // 螢幕座標 -> 地圖座標
 	bool is_visible(const Point &world, double margin) const; // 有沒有在畫面裡（往外多算 margin）
 	void begin_draw() const; // 這之後畫的東西用地圖座標

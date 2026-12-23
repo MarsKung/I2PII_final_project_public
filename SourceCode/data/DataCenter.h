@@ -15,7 +15,9 @@ public:
 	static constexpr int MOUSE_BUTTON_MAX = 8;
 public:
 	double FPS;
+	// 遊戲畫面的大小（不是視窗的大小）。高度固定 640；寬度照視窗比例變，最少 960（Game::update_view_size）
 	int window_width, window_height;
+	static constexpr int min_window_width = 960;
 
 	bool key_state[ALLEGRO_KEY_MAX];    // 現在有沒有按著
 	bool key_pressed[ALLEGRO_KEY_MAX];  // 這個 frame 才剛按下去（一直按著不算）

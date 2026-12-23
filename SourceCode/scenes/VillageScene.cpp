@@ -65,8 +65,9 @@ VillageScene::give_reward(Quest &quest, std::vector<std::string> &lines) {
 
 void
 VillageScene::draw() {
+	fit_camera();
 	camera.begin_draw();
-	map.draw();
+	map.draw(camera.get_x(), camera.get_x() + camera.get_view_width());
 	draw_sorted({&portal, &elder, &merchant, &hero}); // 依照 y 排序，走到村長上面會被村長擋住
 	if(elder.is_near(hero)) elder.draw_prompt();
 	else if(!elder_talked) elder.draw_quest_mark(); // 走近了改顯示「按 E 說話」

@@ -385,8 +385,9 @@ BattleScene::get_result() const {
 
 void
 BattleScene::draw() {
+	fit_camera();
 	camera.begin_draw();
-	map.draw();
+	map.draw(camera.get_x(), camera.get_x() + camera.get_view_width());
 	for(auto &pickup : pickups) pickup->draw(); // 掉落物平貼在地上，最先畫
 	// 會站在地上的東西依照 y 排序再畫
 	std::vector<Object*> standing = {&portal, &hero};

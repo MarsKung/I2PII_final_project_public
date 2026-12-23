@@ -11,6 +11,8 @@ class Bar : public UIElement
 public:
 	Bar(const std::string &label, double x, double y, double width, double height, ALLEGRO_COLOR color);
 	void set_value(int value, int max_value);
+	void set_x(double x) { this->x = x; }
+	double get_width() const { return width; }
 	void draw() override;
 private:
 	std::string label;

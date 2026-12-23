@@ -18,7 +18,7 @@ public:
 	void set_hotbar_enabled(bool enabled) { hotbar.set_enabled(enabled); }
 	void draw() override;
 private:
-	void draw_dash(double top); // 砲台快捷欄右邊的衝刺冷卻
+	void draw_dash(double top, double shift); // 砲台快捷欄右邊的衝刺冷卻，shift 是畫面變寬時往右移多少
 	const Hero &hero;
 	Bar hp_bar, energy_bar, exp_bar;
 	Hotbar hotbar;

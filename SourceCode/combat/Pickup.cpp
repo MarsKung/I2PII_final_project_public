@@ -1,7 +1,5 @@
 #include "Pickup.h"
-#include <allegro5/allegro_font.h>
-#include <allegro5/allegro_primitives.h>
-#include "../data/FontCenter.h"
+#include "../data/ImageCenter.h"
 #include "../shapes/Circle.h"
 
 namespace PickupSetting {
@@ -35,27 +33,17 @@ void
 Pickup::draw() {
 	double x = shape->center_x(), y = shape->center_y();
 	switch(type) {
-		case PickupType::EXP:
-			al_draw_filled_circle(x, y, 5, al_map_rgb(120, 230, 120));
-			break;
-		case PickupType::GOLD:
-			al_draw_filled_circle(x, y, 6, al_map_rgb(250, 200, 50));
-			al_draw_circle(x, y, 6, al_map_rgb(160, 110, 20), 1);
-			break;
-		case PickupType::POTION:
-			al_draw_filled_rectangle(x - 3, y - 10, x + 3, y - 4, al_map_rgb(220, 220, 220));
-			al_draw_filled_circle(x, y + 2, 7, al_map_rgb(230, 50, 60));
-			break;
-		case PickupType::CRYSTAL:
-			al_draw_filled_triangle(x, y - 10, x - 7, y, x + 7, y, al_map_rgb(110, 190, 255));
-			al_draw_filled_triangle(x, y + 10, x - 7, y, x + 7, y, al_map_rgb(60, 130, 220));
-			break;
-		case PickupType::PAPER:
-			// 一張白色的考卷，上面有幾行字，右上角是紅色的分數
-			al_draw_filled_rectangle(x - 11, y - 13, x + 11, y + 13, al_map_rgb(240, 240, 232));
-			al_draw_rectangle(x - 11, y - 13, x + 11, y + 13, al_map_rgb(150, 150, 150), 1);
-			for(int i = 0; i < 4; ++i) al_draw_line(x - 8, y - 4 + i * 5, x + 8, y - 4 + i * 5, al_map_rgb(150, 150, 170), 1);
-			draw_text(FontCenter::get_instance()->noto_sans[FontSize::SMALL], al_map_rgb(220, 40, 40), x + 10, y - 16, ALLEGRO_ALIGN_RIGHT, "59");
-			break;
+		case PickupType::EXP: draw_centered("./assets/image/pickup_exp.png", x, y); break;
+		case PickupType::GOLD: draw_centered("./assets/image/pickup_gold.png", x, y); break;
+		case PickupType::POTION: draw_centered("./assets/image/pickup_potion.png", x, y); break;
+		case PickupType::CRYSTAL: draw_centered("./assets/image/pickup_crystal.png", x, y); break;
+		case PickupType::PAPER: draw_centered("./assets/image/exam_paper.png", x, y); break;
 	}
+}
+
+// 掉落物的圖都是 Gemini 畫的，圖的中心放在 (x, y)
+void
+Pickup::draw_centered(const char *path, double x, double y) {
+	ALLEGRO_BITMAP *image = ImageCenter::get_instance()->get(path);
+	draw_image(image, x - image_width(image) / 2, y - image_height(image) / 2);
 }

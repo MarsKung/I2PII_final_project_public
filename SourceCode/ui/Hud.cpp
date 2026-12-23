@@ -4,12 +4,17 @@
 #include "../data/DataCenter.h"
 #include "../data/FontCenter.h"
 
+namespace HudSetting {
+	constexpr double hotbar_x = 372; // 畫面寬 960 時快捷列的左邊
+	constexpr double dash_x = 650;   // 畫面寬 960 時衝刺格的左邊
+}
+
 Hud::Hud(const Hero &hero) :
 	hero(hero),
 	hp_bar("HP", 12, 567, 220, 20, al_map_rgb(200, 55, 55)),
 	energy_bar("能量", 12, 590, 220, 20, al_map_rgb(50, 110, 200)),
 	exp_bar("經驗", 12, 613, 220, 20, al_map_rgb(60, 140, 70)),
-	hotbar(372, 570, hero),
+	hotbar(HudSetting::hotbar_x, 570, hero),
 	quest_tracker(hero) {}
 
 void
@@ -37,8 +42,11 @@ Hud::draw() {
 	draw_textf(medium, white, 246, top + 2, 0, "Lv %d", hero.get_level());
 	draw_textf(small, al_map_rgb(250, 210, 80), 246, top + 33, 0, "金幣 %d", hero.get_gold());
 	draw_textf(small, al_map_rgb(255, 140, 140), 246, top + 54, 0, "藥水 %d（Q）", hero.get_potions());
+	// 左邊的血條和右邊的文字貼著畫面兩邊；中間的快捷列和衝刺格，畫面變寬時往右移，維持在中間
+	double shift = (DC->window_width - DataCenter::min_window_width) / 2.0;
+	hotbar.set_x(HudSetting::hotbar_x + shift);
 	hotbar.draw();
-	draw_dash(top);
+	draw_dash(top, shift);
 	draw_text(medium, white, right, top + 6, ALLEGRO_ALIGN_RIGHT, title.c_str());
 	draw_text(medium, white, right, top + 40, ALLEGRO_ALIGN_RIGHT, info.c_str());
 	quest_tracker.draw();
@@ -47,9 +55,9 @@ Hud::draw() {
 // 衝刺的格子：可以用的時候和砲台一樣是棕色；冷卻中變灰色，
 // 從下面慢慢填滿金色，滿了就可以再衝刺，中間寫還剩幾秒
 void
-Hud::draw_dash(double top) {
+Hud::draw_dash(double top, double shift) {
 	ALLEGRO_FONT *small = FontCenter::get_instance()->noto_sans[FontSize::SMALL];
-	double left = 650, y = top + 10, w = 84, h = 60;
+	double left = HudSetting::dash_x + shift, y = top + 10, w = 84, h = 60;
 	double cooldown = hero.get_dash_cooldown();
 	bool ready = cooldown <= 0;
 

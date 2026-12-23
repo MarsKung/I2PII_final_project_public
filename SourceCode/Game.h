@@ -19,6 +19,7 @@ public:
 	void execute();
 	bool update(); // 回傳 false 表示要關掉遊戲
 	void draw();
+	void draw_frame(); // 畫一個 frame 到現在的目標上，不翻頁（draw 會先呼叫它再翻頁）
 private:
 	enum class State {
 		MENU,    // -> STORY, ABOUT, SETTINGS, 離開
@@ -57,7 +58,9 @@ private:
 	void draw_popup(const char *title, const std::vector<std::string> &lines);
 	std::vector<std::string> get_ending_lines() const;
 	void draw_cheats();
-	// 視窗可以縮放：遊戲照舊用 960 × 640 的座標畫，再等比例放大到視窗中間
+	void draw_background(const char *path); // 主選單、劇情的背景圖，放大到蓋滿整個畫面
+	// 視窗可以縮放：遊戲的高度固定是 640，寬度照視窗的比例變（最少 960），再等比例放大到視窗
+	void update_view_size(); // 一開始和視窗大小改變時呼叫，算出 DataCenter 的 window_width
 	void get_viewport(double &scale, double &left, double &top) const;
 	double get_start_scale() const; // 一開始的視窗要開幾倍大
 private:

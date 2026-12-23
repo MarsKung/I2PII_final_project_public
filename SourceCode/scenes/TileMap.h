@@ -15,7 +15,9 @@ class TileMap
 public:
 	static constexpr int TILE_SIZE = 40;
 	TileMap(const StageConfig &config);
-	void draw() const;
+	// view_left、view_right 是鏡頭看到的左右範圍（地圖座標）。
+	// 畫面比地圖寬的時候（村莊、魔王房），看得到地圖外面，外面用暗一點的牆補滿
+	void draw(double view_left, double view_right) const;
 	bool is_blocked(const Shape &s) const; // 有沒有撞到障礙物
 	bool can_shoot(const Point &from, const Point &to) const; // 中間沒有障礙物才回傳 true
 	bool is_lava(const Point &p) const;

@@ -97,7 +97,7 @@ Character::take_pending_damage() {
 void
 Character::draw_sprite(double x, double y, ALLEGRO_COLOR tint) {
 	ALLEGRO_BITMAP *image = get_image();
-	double image_w = al_get_bitmap_width(image), image_h = al_get_bitmap_height(image);
+	double image_h = image_height(image);
 	double angle = get_angle();
 	double scale_x = sprite_scale, scale_y = sprite_scale, jump = 0;
 	if(angle == 0 && walk_timer > 0) {
@@ -117,8 +117,7 @@ Character::draw_sprite(double x, double y, ALLEGRO_COLOR tint) {
 	// 用縮放後的高度算位置，腳才會一直踩在同一個地方
 	double center_y = y + radius - image_h * scale_y / 2 - jump;
 	int flags = facing == Facing::RIGHT ? ALLEGRO_FLIP_HORIZONTAL : 0;
-	al_draw_tinted_scaled_rotated_bitmap(image, tint, image_w / 2, image_h / 2, x, center_y,
-		scale_x, scale_y, angle, flags);
+	draw_rotated_image(image, tint, x, center_y, scale_x, scale_y, angle, flags);
 }
 
 void
@@ -130,7 +129,7 @@ Character::draw() {
 	draw_sprite(x, y, get_tint());
 
 	// 頭上的小血條
-	double h = al_get_bitmap_height(get_image()) * sprite_scale;
+	double h = image_height(get_image()) * sprite_scale;
 	double bar_w = 32, left = x - bar_w / 2, bar_top = y + radius - h - 10;
 	al_draw_filled_rectangle(left, bar_top, left + bar_w, bar_top + 4, al_map_rgb(50, 20, 20));
 	al_draw_filled_rectangle(left, bar_top, left + bar_w * hp / max_hp, bar_top + 4, al_map_rgb(90, 210, 90));

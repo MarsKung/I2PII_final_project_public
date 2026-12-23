@@ -22,6 +22,7 @@ namespace EnemySetting {
 std::unique_ptr<Enemy>
 Enemy::create(const std::string &type, const Point &pos) {
 	if(type == "wolf") return std::make_unique<Wolf>(pos);
+	if(type == "student") return std::make_unique<Wolf>(pos, "作弊學生", "student"); // 魔王叫出來的，行為和作弊怪一樣
 	if(type == "hunter") return std::make_unique<Hunter>(pos);
 	if(type == "slime") return std::make_unique<Slime>(pos);
 	if(type == "mimic") return std::make_unique<Mimic>(pos);

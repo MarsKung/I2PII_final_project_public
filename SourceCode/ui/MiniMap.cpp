@@ -12,11 +12,8 @@ namespace MiniMapSetting {
 
 MiniMap::MiniMap(const TileMap &map, const Hero &hero, const std::vector<std::unique_ptr<Enemy>> &enemies,
 	const std::vector<std::unique_ptr<Chest>> &chests, const Portal &portal, const Camera &camera) :
-	map(map), hero(hero), enemies(enemies), chests(chests), portal(portal), camera(camera), background(nullptr), alpha(1) {
-	DataCenter *DC = DataCenter::get_instance();
-	left = DC->window_width - map.get_cols() * MiniMapSetting::cell - MiniMapSetting::margin;
-	top = DC->window_height - Hud::HEIGHT - map.get_rows() * MiniMapSetting::cell - MiniMapSetting::margin;
-}
+	map(map), hero(hero), enemies(enemies), chests(chests), portal(portal), camera(camera), background(nullptr),
+	left(0), top(0), alpha(1) {}
 
 MiniMap::~MiniMap() {
 	// 關遊戲時 Allegro 可能已經先清掉了，不能再清一次
@@ -69,6 +66,10 @@ MiniMap::fade(ALLEGRO_COLOR c) const {
 void
 MiniMap::draw() {
 	if(!background) draw_background();
+	// 貼在畫面右下角。畫面寬度會跟著視窗變，所以每次都重算
+	DataCenter *DC = DataCenter::get_instance();
+	left = DC->window_width - map.get_cols() * MiniMapSetting::cell - MiniMapSetting::margin;
+	top = DC->window_height - Hud::HEIGHT - map.get_rows() * MiniMapSetting::cell - MiniMapSetting::margin;
 	float target = is_covering_hero() ? MiniMapSetting::covered_alpha : 1.0f;
 	alpha += (target - alpha) * MiniMapSetting::fade_speed;
 	double right = to_x(map.get_width()), bottom = to_y(map.get_height());

@@ -18,6 +18,7 @@ public:
 	std::string get_message() const; // 撿到時要跳的字，空的表示不用跳
 	bool is_paper() const { return type == PickupType::PAPER; }
 private:
+	void draw_centered(const char *path, double x, double y); // 把圖畫在 (x, y) 正中間
 	PickupType type;
 	int value; // 經驗值、金幣數量或回復的能量，藥水用不到
 };
