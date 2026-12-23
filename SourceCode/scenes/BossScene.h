@@ -28,6 +28,9 @@ private:
 		double timer;
 	};
 	void start_rage(); // 魔王剛進入第二階段時的演出
+	double get_rage_passed() const; // 變身演出開始幾秒了
+	bool is_rage_freezing() const;  // 是不是在演出前半段的定格
+	double get_rage_zoom() const;   // 鏡頭現在要推近幾倍
 	BossHeart *boss; // 魔王本身放在 enemies 裡，這裡只是方便找到它。死掉之後是 nullptr
 	bool cleaned_up; // 魔王死後有沒有把剩下的狼和鍵盤清掉
 	bool raged;        // 變身演出播過了沒

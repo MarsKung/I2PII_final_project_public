@@ -4,7 +4,7 @@
 #include <allegro5/allegro.h>
 
 Camera::Camera(double view_width, double view_height) :
-	x(0), y(0), view_width(view_width), view_height(view_height), shake_timer(0) {}
+	x(0), y(0), view_width(view_width), view_height(view_height), shake_timer(0), shake_strength(1), zoom(1), zoom_focus(0, 0) {}
 
 void
 Camera::update_shake() {
@@ -37,11 +37,20 @@ Camera::begin_draw() const {
 	// 晃動：用 sin 和 cos 讓畫面左右上下來回移動幾 px
 	int shake_x = 0, shake_y = 0;
 	if(shake_timer > 0) {
-		shake_x = static_cast<int>(std::sin(shake_timer * 90) * 5);
-		shake_y = static_cast<int>(std::cos(shake_timer * 70) * 4);
+		// 大晃的最後 0.4 秒慢慢變小，不會突然停住
+		double power = 1 + (shake_strength - 1) * std::min(1.0, shake_timer / 0.4);
+		shake_x = static_cast<int>(std::sin(shake_timer * 90) * 5 * power);
+		shake_y = static_cast<int>(std::cos(shake_timer * 70) * 4 * power);
 	}
 	// 取整數，不然格子之間會出現細縫
 	al_translate_transform(&t, -static_cast<int>(x) + shake_x, -static_cast<int>(y) + shake_y);
+	if(zoom != 1) {
+		// 先把 focus 移到原點，放大，再移回去，這樣 focus 的位置不會動
+		double fx = zoom_focus.x - static_cast<int>(x), fy = zoom_focus.y - static_cast<int>(y);
+		al_translate_transform(&t, -fx, -fy);
+		al_scale_transform(&t, zoom, zoom);
+		al_translate_transform(&t, fx, fy);
+	}
 	// 疊在原本的 transform 後面：先平移鏡頭，再照視窗大小放大
 	screen_transform = *al_get_current_transform();
 	al_compose_transform(&t, &screen_transform);

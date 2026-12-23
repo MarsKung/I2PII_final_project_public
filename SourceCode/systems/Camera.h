@@ -14,7 +14,18 @@ public:
 	bool is_visible(const Point &world, double margin) const; // 有沒有在畫面裡（往外多算 margin）
 	void begin_draw() const; // 這之後畫的東西用地圖座標
 	void end_draw() const;   // 這之後畫的東西用螢幕座標
-	void shake(double seconds) { if(seconds > shake_timer) shake_timer = seconds; } // 正在大晃時，小晃不會把它縮短
+	// 晃 seconds 秒，strength 是幾倍的幅度。正在大晃時，小晃不會把它縮短
+	void shake(double seconds, double strength = 1) {
+		if(seconds > shake_timer) {
+			shake_timer = seconds;
+			shake_strength = strength;
+		}
+	}
+	// 以 focus（地圖座標）為中心放大 zoom 倍，1 是正常。魔王變身時鏡頭推近用
+	void set_zoom(double zoom, const Point &focus) {
+		this->zoom = zoom;
+		zoom_focus = focus;
+	}
 	void update_shake();     // 每個 frame 呼叫一次
 	// 小地圖要畫出鏡頭看到的範圍
 	double get_x() const { return x; }
@@ -25,6 +36,9 @@ private:
 	double x, y;
 	double view_width, view_height;
 	double shake_timer; // 大於 0 時畫面會晃
+	double shake_strength;
+	double zoom;
+	Point zoom_focus;
 	mutable ALLEGRO_TRANSFORM screen_transform; // begin_draw 之前的 transform（整個畫面的放大），end_draw 換回來
 };
 
